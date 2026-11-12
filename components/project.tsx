@@ -10,13 +10,26 @@ import {
   SiHtml5, 
   SiCss, 
   SiJavascript,
-  SiTensorflow 
+  SiTensorflow,
+  SiTailwindcss,
+  SiFirebase
 } from "react-icons/si";
 import { TbBrain } from "react-icons/tb";
 
 const projectsData = [
   { 
     id: "01", 
+    title: "Algo Arena", 
+    desc: "A fast, clean, and distraction-free DSA progress tracker. Built to help developers stay consistent with topic-wise tracking, progress visualization, and seamless UI.",
+    link: "https://algo-arena.in",
+    stack: [
+      { name: "Next.js", icon: SiNextdotjs },
+      { name: "Tailwind CSS", icon: SiTailwindcss },
+      { name: "Firebase", icon: SiFirebase }
+    ]
+  },
+  { 
+    id: "02", 
     title: "Air Juggler", 
     desc: "Hand-tracking interactive experience powered by computer vision.",
     link: "https://air-juggler-game-lac.vercel.app/",
@@ -28,7 +41,7 @@ const projectsData = [
     ]
   },
   { 
-    id: "02", 
+    id: "03", 
     title: "Reflex Flow", 
     desc: "A fast-paced reaction time challenge with fluid animations.",
     link: "https://reflex-game-livid.vercel.app/",
@@ -39,7 +52,7 @@ const projectsData = [
     ]
   },
   { 
-    id: "03", 
+    id: "04", 
     title: "Shopvilla", 
     desc: "Full-stack hybrid e-commerce platform with secure payments.",
     link: "https://e-commerical-nextjs.vercel.app/",
@@ -50,7 +63,7 @@ const projectsData = [
     ]
   },
   { 
-    id: "04", 
+    id: "05", 
     title: "Todo-List", 
     desc: "Minimalist task management utilizing local browser storage.",
     link: "https://todo-list-project-nu-silk.vercel.app/",
