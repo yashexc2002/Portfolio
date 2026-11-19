@@ -7,11 +7,11 @@ import Contact from "@/components/contact";
 
 export default function Home() {
   return (
-    <main>
+    <main id="main-content">
       <Hero />
+      <Projects />
       <Skills />
       <Education />
-      <Projects />
       <DSA />
       <Contact />
     </main>
