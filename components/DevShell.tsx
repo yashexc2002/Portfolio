@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { PROJECTS_DATA, SOCIAL_LINKS } from "@/lib/portfolio";
+import { PRODUCTS_DATA, PROJECTS_DATA, SOCIAL_LINKS } from "@/lib/portfolio";
 
 export interface ShellCommandTarget {
   id: string;
@@ -12,10 +12,11 @@ export interface ShellCommandTarget {
 }
 
 const SHELL_TARGETS: ShellCommandTarget[] = [
-  { id: "hero", num: "00", label: "About", meta: "hero.section" },
-  { id: "work", num: "01", label: "Work", meta: "selected-projects/" },
-  { id: "craft", num: "02", label: "Craft", meta: "spec-index.json" },
-  { id: "contact", num: "03", label: "Contact", meta: "connect.sh" },
+  { id: "hero", num: "00", label: "Home", meta: "hero.section" },
+  { id: "products", num: "01", label: "Products", meta: "my-products/" },
+  { id: "projects", num: "02", label: "Projects", meta: "selected-projects/" },
+  { id: "about", num: "03", label: "About", meta: "background/" },
+  { id: "contact", num: "04", label: "Contact", meta: "connect.sh" },
 ];
 
 interface DevShellProps {
@@ -98,7 +99,7 @@ export default function DevShell({
         setTerminalOpen(true);
         setTerminalLines((lines) => [
           ...lines,
-          "sudo: architectural override unlocked [datum #E85D2A active]",
+          "sudo: architectural override unlocked [datum #B8D7A5 active]",
         ]);
       }
     };
@@ -142,23 +143,29 @@ export default function DevShell({
 
     if (name === "help") {
       output = [
-        "navigation : about · projects · skills · experience · contact",
+        "navigation : about · products · projects · contact",
         "actions    : ls · resume · github · linkedin · clear",
       ];
-    } else if (name === "about" || name === "hero") {
+    } else if (name === "home" || name === "hero") {
       scrollTo("hero");
-      output = ["navigating -> 00 About"];
+      output = ["navigating -> 00 Home"];
+    } else if (name === "products" || name === "product") {
+      scrollTo("products");
+      output = ["navigating -> 01 My Products"];
     } else if (name === "projects" || name === "work") {
-      scrollTo("work");
-      output = ["navigating -> 01 Selected Work"];
-    } else if (name === "skills" || name === "craft" || name === "experience" || name === "dsa") {
-      scrollTo("craft");
-      output = ["navigating -> 02 Technical Index"];
+      scrollTo("projects");
+      output = ["navigating -> 02 Projects"];
+    } else if (name === "about" || name === "skills" || name === "experience" || name === "dsa") {
+      scrollTo("about");
+      output = ["navigating -> 03 About"];
     } else if (name === "contact") {
       scrollTo("contact");
-      output = ["navigating -> 03 Connect"];
+      output = ["navigating -> 04 Contact"];
     } else if (name === "ls") {
-      output = PROJECTS_DATA.map((p) => `${p.id}  ${p.title}  (${p.stack.join(", ")})`);
+      output = [...PRODUCTS_DATA, ...PROJECTS_DATA].map(
+        (project) =>
+          `${project.id}  ${project.title}  (${project.stack.join(", ")})`,
+      );
     } else if (name === "resume") {
       output = ["resume.pdf: pending upload — check back soon"];
     } else if (name === "github") {
@@ -209,7 +216,7 @@ export default function DevShell({
             >
               <div className="flex items-center justify-between px-4 py-2 border-b border-hairline bg-surface/60">
                 <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-vermilion">
-                  INDEX // JUMP TO
+                  NAVIGATION // JUMP TO
                 </span>
                 <span className="font-mono text-[10px] text-muted">ESC</span>
               </div>
@@ -356,7 +363,7 @@ export default function DevShell({
                 className="flex-1 min-w-0 bg-transparent border-0 outline-none font-mono text-xs text-bone placeholder:text-muted/40"
                 value={terminalInput}
                 onChange={(e) => setTerminalInput(e.target.value)}
-                placeholder="help, ls, about, projects, craft, contact..."
+                placeholder="help, ls, products, projects, about, contact..."
                 autoComplete="off"
                 aria-label="Terminal command input"
               />

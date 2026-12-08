@@ -7,136 +7,110 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useTransform,
 } from "framer-motion";
 import { FiArrowUpRight } from "react-icons/fi";
 import { PROJECTS_DATA, type ProjectItem } from "@/lib/portfolio";
 
 interface ProjectPanelProps {
   project: ProjectItem;
+  index: number;
   isActive: boolean;
   reduceMotion: boolean | null;
 }
 
-function ProjectPanel({ project, isActive, reduceMotion }: ProjectPanelProps) {
-  const containerRef = useRef<HTMLElement>(null);
+function ProjectPanel({
+  project,
+  index,
+  isActive,
+  reduceMotion,
+}: ProjectPanelProps) {
   const tiltCardRef = useRef<HTMLDivElement>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  });
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || event.pointerType !== "mouse" || !tiltCardRef.current) {
+      return;
+    }
 
-  // Subtle multi-layer scroll parallax (GPU transform + opacity only)
-  const numeralY = useTransform(scrollYProgress, [0, 1], [32, -32]);
-  const cardY = useTransform(scrollYProgress, [0, 1], [18, -18]);
-  const cardOpacity = useTransform(scrollYProgress, [0, 0.2, 0.85, 1], [0.55, 1, 1, 0.72]);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || e.pointerType !== "mouse" || !tiltCardRef.current) return;
     const rect = tiltCardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    const rotateY = x * 5.5;
-    const rotateX = -y * 4.5;
-    tiltCardRef.current.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    tiltCardRef.current.style.transform = `perspective(1200px) rotateX(${(-y * 1.5).toFixed(2)}deg) rotateY(${(x * 1.5).toFixed(2)}deg)`;
   };
 
   const handlePointerLeave = () => {
-    if (!tiltCardRef.current) return;
-    tiltCardRef.current.style.transform = "perspective(1200px) rotateX(0deg) rotateY(0deg)";
+    if (tiltCardRef.current) {
+      tiltCardRef.current.style.transform =
+        "perspective(1200px) rotateX(0deg) rotateY(0deg)";
+    }
   };
 
   return (
     <article
-      ref={containerRef}
       data-project-id={project.id}
-      className="py-6 lg:py-8"
+      className="py-3 sm:py-4"
     >
-      <motion.div
-        style={
-          reduceMotion
-            ? undefined
-            : { y: cardY, opacity: cardOpacity }
-        }
+      <div
+        ref={tiltCardRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className={`perspective-panel relative overflow-hidden rounded-[24px] border p-6 transition-[transform,border-color,background-color] duration-200 sm:p-8 lg:p-9 ${
+          isActive
+            ? "border-hairline-hover bg-elevated"
+            : "border-hairline bg-elevated/50 hover:border-hairline-hover"
+        }`}
       >
-        <div
-          ref={tiltCardRef}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-          className={`perspective-panel relative overflow-hidden border p-6 sm:p-8 lg:p-10 transition-[border-color,background-color] duration-300 ${
-            isActive
-              ? "border-hairline-hover bg-elevated/90"
-              : "border-hairline bg-elevated/45 hover:border-hairline-hover"
-          }`}
-          style={{
-            transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 250ms ease, background-color 250ms ease",
-          }}
+        <span
+          className="pointer-events-none absolute -right-2 -top-8 select-none font-display text-[120px] font-semibold leading-none text-bone/[0.035] sm:text-[160px]"
+          aria-hidden="true"
         >
-          {/* Architectural top vermilion hairline on active */}
-          <div
-            className={`absolute top-0 left-0 h-[2px] bg-vermilion transition-all duration-500 ${
-              isActive ? "w-20" : "w-0"
-            }`}
-            aria-hidden="true"
-          />
+          {String(index + 1).padStart(2, "0")}
+        </span>
 
-          {/* Parallax oversized index numeral */}
-          <motion.span
-            style={reduceMotion ? undefined : { y: numeralY }}
-            className="pointer-events-none select-none absolute -top-2 right-4 sm:right-8 font-display text-[84px] sm:text-[112px] lg:text-[136px] font-extrabold text-bone/[0.04] leading-none"
-            aria-hidden="true"
-          >
-            {project.id}
-          </motion.span>
-
-          {/* Metadata Header */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-6">
-            <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-vermilion">
-              {`${project.id} // ~/projects/${project.slug}`}
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.12em] text-muted">
-              {project.stack.length.toString().padStart(2, "0")} MODULES
-            </span>
-          </div>
-
-          {/* Title & Description */}
-          <h3 className="relative z-10 font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-bone tracking-tight mb-4">
-            {project.title}
-          </h3>
-
-          <p className="relative z-10 text-muted text-sm sm:text-base leading-relaxed max-w-xl mb-8">
-            {project.desc}
-          </p>
-
-          {/* Bottom Row: Stack Pills + Live Link */}
-          <div className="relative z-10 pt-6 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div className="flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="font-mono text-[10px] px-2.5 py-1 border border-hairline bg-bg/60 text-bone/75 tracking-wider uppercase"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            <Link
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.12em] uppercase text-vermilion hover:text-bone transition-colors shrink-0 group"
-            >
-              <span>View Live</span>
-              <FiArrowUpRight
-                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+            Project {String(index + 1).padStart(2, "0")}
+          </span>
+          <span className="font-mono text-[10px] text-muted">
+            {String(project.stack.length).padStart(2, "0")} technologies
+          </span>
         </div>
-      </motion.div>
+
+        <h3 className="relative z-10 mt-9 font-display text-2xl font-semibold tracking-[-0.035em] text-bone sm:text-3xl">
+          {project.title}
+        </h3>
+        <p className="relative z-10 mt-3 max-w-xl text-sm leading-6 text-muted sm:text-base sm:leading-7">
+          {project.desc}
+        </p>
+
+        <div className="relative z-10 mt-7 flex flex-wrap gap-2">
+          {project.stack.map((technology) => (
+            <span
+              key={technology}
+              className="rounded-full border border-hairline bg-bg/60 px-3 py-1.5 text-xs text-muted"
+            >
+              {technology}
+            </span>
+          ))}
+        </div>
+
+        <div className="relative z-10 mt-7 flex items-center justify-between border-t border-hairline pt-5">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+            Selected build
+          </span>
+          <Link
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-2 text-sm font-medium text-vermilion transition-colors hover:text-bone"
+          >
+            View project
+            <FiArrowUpRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+      </div>
     </article>
   );
 }
@@ -145,17 +119,15 @@ export default function Projects() {
   const [activeId, setActiveId] = useState(PROJECTS_DATA[0].id);
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
-
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start center", "end center"],
   });
-
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
-    const articles = section.querySelectorAll<HTMLElement>("[data-project-id]");
+    const cards = section.querySelectorAll<HTMLElement>("[data-project-id]");
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -168,116 +140,107 @@ export default function Projects() {
       { rootMargin: "-38% 0px -42% 0px" },
     );
 
-    articles.forEach((el) => observer.observe(el));
+    cards.forEach((card) => observer.observe(card));
     return () => observer.disconnect();
   }, []);
 
-  const activeProject =
-    PROJECTS_DATA.find((p) => p.id === activeId) ?? PROJECTS_DATA[0];
+  const activeIndex = PROJECTS_DATA.findIndex(
+    (project) => project.id === activeId,
+  );
+  const activeProject = PROJECTS_DATA[activeIndex] ?? PROJECTS_DATA[0];
 
   return (
     <section
-      id="work"
+      id="projects"
       ref={sectionRef}
-      className="border-b border-hairline"
+      className="border-b border-hairline bg-[#0d100e]"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-12 py-[clamp(72px,9vw,132px)]">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 lg:mb-16">
+      <div className="mx-auto max-w-[1280px] px-5 py-24 sm:px-8 md:py-32 lg:px-12">
+        <div className="mb-10 flex flex-col gap-5 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-[11px] text-vermilion tracking-[0.14em] uppercase mb-3 flex items-center gap-3">
-              <span className="inline-block w-8 h-px bg-vermilion" aria-hidden="true" />
-              01 — Selected Work
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
+              02 / Projects
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-bone">
-              Curated Builds
+            <h2 className="font-display text-4xl font-semibold tracking-[-0.05em] text-bone sm:text-5xl lg:text-6xl">
+              More of what
+              <span className="text-muted"> I&apos;ve built.</span>
             </h2>
           </div>
-          <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted">
-            05 PROJECTS // PRODUCTION &amp; EXPERIMENTAL
+          <p className="text-sm text-muted">
+            {String(PROJECTS_DATA.length).padStart(2, "0")} selected projects
           </p>
         </div>
 
-        {/* Desktop Split-View (Sticky Left Index + Scroll Showcase) / Mobile Vertical Stack */}
-        <div className="lg:grid lg:grid-cols-[300px_1fr] lg:gap-14 xl:gap-20">
-          {/* ── Sticky Left Panel (Desktop >= lg) ── */}
+        <div className="lg:grid lg:grid-cols-[230px_1fr] lg:gap-10 xl:gap-16">
           <aside className="hidden lg:block">
-            <div className="sticky top-28 border-t border-hairline pt-6">
-              {/* Crossfading Active Numeral Readout */}
-              <div className="mb-8">
-                <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted block mb-2">
-                  Active Entry
+            <div className="sticky top-28 rounded-2xl border border-hairline bg-bg/70 p-5">
+              <div className="mb-6">
+                <span className="mb-3 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  Project index
                 </span>
-                <div className="flex items-baseline gap-2 h-14 overflow-hidden">
+                <div className="flex items-baseline gap-2">
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={activeProject.id}
-                      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={reduceMotion ? undefined : { opacity: 0, y: -12 }}
-                      transition={{ duration: 0.22, ease: "easeOut" }}
-                      className="font-display text-5xl font-extrabold text-vermilion leading-none"
+                      exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
+                      className="font-display text-5xl font-semibold leading-none text-vermilion"
                     >
-                      {activeProject.id}
+                      {String(activeIndex + 1).padStart(2, "0")}
                     </motion.span>
                   </AnimatePresence>
                   <span className="font-mono text-xs text-muted">
                     / {String(PROJECTS_DATA.length).padStart(2, "0")}
                   </span>
                 </div>
-                <p className="font-mono text-[11px] text-bone/80 mt-2 truncate">
+                <p className="mt-2 truncate text-sm text-bone">
                   {activeProject.title}
                 </p>
               </div>
 
-              {/* Scroll Progress Track */}
-              <div className="w-full h-px bg-hairline relative mb-8 overflow-hidden">
+              <div className="relative mb-6 h-px overflow-hidden bg-hairline">
                 <motion.div
                   style={reduceMotion ? undefined : { scaleX: scrollYProgress }}
-                  className="absolute inset-0 bg-vermilion origin-left"
+                  className="absolute inset-0 origin-left bg-vermilion"
                 />
               </div>
 
-              {/* Interactive Project Index */}
-              <ul className="space-y-1.5 list-none m-0 p-0">
-                {PROJECTS_DATA.map((p) => {
-                  const current = p.id === activeId;
+              <ul className="m-0 list-none space-y-1 p-0">
+                {PROJECTS_DATA.map((project, index) => {
+                  const current = project.id === activeId;
                   return (
-                    <li key={p.id}>
+                    <li key={project.id}>
                       <button
                         type="button"
                         onClick={() => {
                           const target = sectionRef.current?.querySelector(
-                            `[data-project-id="${p.id}"]`,
+                            `[data-project-id="${project.id}"]`,
                           );
                           target?.scrollIntoView({
                             behavior: "smooth",
                             block: "center",
                           });
                         }}
-                        className={`w-full flex items-center justify-between py-2.5 px-3 text-left font-mono text-xs border-l-2 bg-transparent cursor-pointer transition-all duration-200 ${
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                           current
-                            ? "border-vermilion text-bone bg-elevated/70"
-                            : "border-transparent text-muted/60 hover:text-bone hover:border-hairline-hover"
+                            ? "bg-surface text-bone"
+                            : "bg-transparent text-muted hover:bg-surface/60 hover:text-bone"
                         }`}
                       >
                         <span className="flex items-center gap-3">
-                          <span
-                            className={
-                              current ? "text-vermilion" : "text-muted/40"
-                            }
-                          >
-                            {p.id}
+                          <span className="font-mono text-[10px] text-vermilion">
+                            {String(index + 1).padStart(2, "0")}
                           </span>
-                          <span>{p.title}</span>
+                          <span>{project.title}</span>
                         </span>
-                        <span
-                          className={`text-[10px] transition-opacity ${
-                            current ? "opacity-100 text-vermilion" : "opacity-0"
-                          }`}
-                        >
-                          ●
-                        </span>
+                        {current && (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-vermilion"
+                            aria-hidden="true"
+                          />
+                        )}
                       </button>
                     </li>
                   );
@@ -286,12 +249,12 @@ export default function Projects() {
             </div>
           </aside>
 
-          {/* ── Right Column / Mobile Vertical Stack ── */}
           <div className="min-w-0">
-            {PROJECTS_DATA.map((project) => (
+            {PROJECTS_DATA.map((project, index) => (
               <ProjectPanel
                 key={project.id}
                 project={project}
+                index={index}
                 isActive={project.id === activeId}
                 reduceMotion={reduceMotion}
               />

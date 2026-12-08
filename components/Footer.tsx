@@ -18,36 +18,32 @@ export default function Footer() {
 
   return (
     <footer id="contact" className="bg-bg">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-12 pt-[clamp(72px,9vw,132px)] pb-28 md:pb-14">
-        {/* Section Eyebrow */}
-        <p className="font-mono text-[11px] text-vermilion tracking-[0.14em] uppercase mb-10 flex items-center gap-3">
-          <span className="inline-block w-8 h-px bg-vermilion" aria-hidden="true" />
-          03 — Connect
-        </p>
-
-        {/* Bold Typographic CTA */}
-        <h2 className="font-display text-[clamp(28px,6.8vw,84px)] font-extrabold text-bone leading-[0.94] tracking-[-0.03em] uppercase mb-6">
-          Let&apos;s build
-          <br />
-          <span className="text-muted">something great.</span>
-        </h2>
-
-        {/* Vermilion Accent Rule */}
-        <div className="w-16 h-[2px] bg-vermilion mb-8" aria-hidden="true" />
-
-        <p className="text-muted text-sm sm:text-base leading-relaxed max-w-xl mb-12 font-body">
-          {PORTFOLIO_PROFILE.contactBio}
-        </p>
+      <div className="mx-auto max-w-[1280px] px-5 pb-28 pt-24 sm:px-8 md:pb-16 md:pt-32 lg:px-12">
+        <div className="border-b border-hairline pb-16">
+          <div>
+            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
+              04 / Get in touch
+            </p>
+            <h2 className="font-display text-[clamp(3rem,7vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.06em] text-bone">
+              Let&apos;s build
+              <br />
+              <span className="text-muted">something useful.</span>
+            </h2>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-muted sm:text-base">
+              {PORTFOLIO_PROFILE.contactBio}
+            </p>
+          </div>
+        </div>
 
         {/* Direct Links: GitHub, LinkedIn, and Résumé (no fake email) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {SOCIAL_LINKS.map((item) => (
             <Link
               key={item.label}
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center justify-between px-5 py-4 border border-hairline bg-elevated/40 hover:border-vermilion hover:bg-surface/70 transition-colors"
+              className="group flex items-center justify-between rounded-2xl border border-hairline bg-elevated/50 px-5 py-5 transition-colors duration-200 hover:border-hairline-hover hover:bg-elevated"
             >
               <div>
                 <span className="block font-mono text-[11px] tracking-[0.12em] uppercase text-bone group-hover:text-vermilion transition-colors">
@@ -69,25 +65,25 @@ export default function Footer() {
             download
             aria-disabled={PORTFOLIO_PROFILE.resumePending}
             title="Resume file pending"
-            className="group flex items-center justify-between px-5 py-4 border border-vermilion/70 bg-vermilion-dim hover:bg-vermilion hover:text-bg transition-colors"
+            className="group flex items-center justify-between rounded-2xl border border-hairline bg-elevated/50 px-5 py-5 transition-colors duration-200 hover:border-hairline-hover hover:bg-elevated"
           >
             <div>
-              <span className="block font-mono text-[11px] tracking-[0.12em] uppercase text-vermilion group-hover:text-bg transition-colors">
+              <span className="block font-mono text-[11px] tracking-[0.12em] uppercase text-bone group-hover:text-vermilion transition-colors duration-150">
                 Résumé
               </span>
-              <span className="block font-mono text-[10px] text-bone/70 group-hover:text-bg/80 mt-0.5">
+              <span className="block font-mono text-[10px] text-muted mt-0.5">
                 {PORTFOLIO_PROFILE.resumePending ? "[PENDING]" : "PDF"}
               </span>
             </div>
             <FiFileText
-              className="w-4 h-4 text-vermilion group-hover:text-bg transition-colors"
+              className="w-4 h-4 text-muted group-hover:text-vermilion transition-colors duration-150"
               aria-hidden="true"
             />
           </a>
         </div>
 
         {/* Bottom Metadata Row */}
-        <div className="mt-20 pt-6 border-t border-hairline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <div className="mt-16 flex flex-col items-start justify-between gap-2 border-t border-hairline pt-6 sm:flex-row sm:items-center">
           <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-muted/60">
             © {year} {PORTFOLIO_PROFILE.name}
           </span>

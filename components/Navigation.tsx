@@ -1,14 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiHome, FiLayers, FiCpu, FiArrowUpRight, FiTerminal } from "react-icons/fi";
+import {
+  FiArrowUpRight,
+  FiHome,
+  FiLayers,
+  FiPackage,
+  FiTerminal,
+  FiUser,
+} from "react-icons/fi";
 import DevShell from "@/components/DevShell";
 
 const NAV_ITEMS = [
-  { id: "hero", label: "Home", num: "00", Icon: FiHome },
-  { id: "work", label: "Work", num: "01", Icon: FiLayers },
-  { id: "craft", label: "Craft", num: "02", Icon: FiCpu },
-  { id: "contact", label: "Contact", num: "03", Icon: FiArrowUpRight },
+  { id: "hero", label: "Home", Icon: FiHome },
+  { id: "products", label: "Products", Icon: FiPackage },
+  { id: "projects", label: "Projects", Icon: FiLayers },
+  { id: "about", label: "About", Icon: FiUser },
+  { id: "contact", label: "Contact", Icon: FiArrowUpRight },
 ] as const;
 
 export default function Navigation() {
@@ -20,8 +28,8 @@ export default function Navigation() {
     const onScroll = () => {
       let current = "hero";
       for (const { id } of NAV_ITEMS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 140) {
+        const element = document.getElementById(id);
+        if (element && element.getBoundingClientRect().top <= 140) {
           current = id;
         }
       }
@@ -39,45 +47,44 @@ export default function Navigation() {
 
   return (
     <>
-      {/* ════ Desktop Top Fixed Minimal Bar (>= md) ════ */}
-      <header className="hidden md:flex fixed top-0 left-0 right-0 z-50 h-[72px] items-center justify-between px-6 lg:px-12 border-b border-hairline bg-bg/85 backdrop-blur-md">
+      <header className="fixed left-0 right-0 top-0 z-50 hidden h-[72px] items-center justify-between border-b border-hairline bg-bg/80 px-6 backdrop-blur-xl md:flex lg:px-12">
         <a
           href="#hero"
-          onClick={(e) => {
-            e.preventDefault();
+          onClick={(event) => {
+            event.preventDefault();
             scrollTo("hero");
           }}
-          className="inline-flex items-center gap-3 font-display text-sm font-bold tracking-[0.14em] uppercase text-bone hover:text-vermilion transition-colors"
+          className="inline-flex items-center gap-3 font-display text-sm font-semibold tracking-[-0.02em] text-bone transition-colors hover:text-vermilion"
         >
-          <span className="w-1.5 h-1.5 bg-vermilion inline-block" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-vermilion" aria-hidden="true" />
           Yash Oberoi
         </a>
 
-        <nav className="flex items-center gap-7 lg:gap-9" aria-label="Primary navigation">
+        <nav className="flex items-center gap-5 lg:gap-8" aria-label="Primary navigation">
           {NAV_ITEMS.slice(1).map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
-              onClick={(e) => {
-                e.preventDefault();
+              onClick={(event) => {
+                event.preventDefault();
                 scrollTo(item.id);
               }}
-              className={`font-mono text-[11px] tracking-[0.1em] uppercase transition-colors duration-200 ${
+              aria-current={active === item.id ? "location" : undefined}
+              className={`text-sm transition-colors ${
                 active === item.id
                   ? "text-vermilion"
                   : "text-muted hover:text-bone"
               }`}
             >
-              <span className="text-vermilion/60 mr-1.5">{item.num} —</span>
               {item.label}
             </a>
           ))}
 
-          <div className="flex items-center gap-2 pl-3 border-l border-hairline">
+          <div className="ml-1 flex items-center gap-2 border-l border-hairline pl-5">
             <button
               type="button"
-              onClick={() => setPaletteOpen((v) => !v)}
-              className="h-8 px-2.5 flex items-center justify-center border border-hairline text-muted hover:text-bone hover:border-hairline-hover transition-colors font-mono text-[10px] tracking-wider cursor-pointer bg-transparent"
+              onClick={() => setPaletteOpen((open) => !open)}
+              className="flex h-9 items-center justify-center rounded-full border border-hairline px-3 font-mono text-[10px] text-muted transition-colors hover:border-hairline-hover hover:text-bone"
               aria-label="Open command palette (Ctrl+K)"
               title="Command palette (Ctrl+K)"
             >
@@ -85,55 +92,51 @@ export default function Navigation() {
             </button>
             <button
               type="button"
-              onClick={() => setTerminalOpen((v) => !v)}
-              className={`h-8 w-8 flex items-center justify-center border transition-colors font-mono text-xs cursor-pointer bg-transparent ${
+              onClick={() => setTerminalOpen((open) => !open)}
+              className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
                 terminalOpen
                   ? "border-vermilion text-vermilion"
-                  : "border-hairline text-muted hover:text-vermilion hover:border-vermilion/40"
+                  : "border-hairline text-muted hover:border-hairline-hover hover:text-vermilion"
               }`}
               aria-label="Toggle developer terminal"
               aria-expanded={terminalOpen}
               title="Toggle terminal (`)"
             >
-              {">_"}
+              <FiTerminal className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </nav>
       </header>
 
-      {/* ════ Mobile Top Micro Header (< md) ════ */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-50 h-14 flex items-center justify-between px-4 border-b border-hairline bg-bg/90 backdrop-blur-md">
+      <header className="fixed left-0 right-0 top-0 z-50 flex h-14 items-center justify-between border-b border-hairline bg-bg/85 px-4 backdrop-blur-xl md:hidden">
         <a
           href="#hero"
-          onClick={(e) => {
-            e.preventDefault();
+          onClick={(event) => {
+            event.preventDefault();
             scrollTo("hero");
           }}
-          className="inline-flex items-center gap-2.5 font-display text-xs font-bold tracking-[0.14em] uppercase text-bone"
+          className="inline-flex items-center gap-2.5 font-display text-sm font-semibold text-bone"
         >
-          <span className="w-1.5 h-1.5 bg-vermilion inline-block" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-vermilion" aria-hidden="true" />
           Yash Oberoi
         </a>
-
         <button
           type="button"
-          onClick={() => setTerminalOpen((v) => !v)}
-          className={`h-8 px-2.5 flex items-center gap-1.5 border font-mono text-[10px] tracking-wider cursor-pointer bg-transparent transition-colors ${
+          onClick={() => setTerminalOpen((open) => !open)}
+          className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
             terminalOpen
               ? "border-vermilion text-vermilion"
-              : "border-hairline text-muted hover:text-vermilion"
+              : "border-hairline text-muted"
           }`}
           aria-label="Toggle developer terminal"
           aria-expanded={terminalOpen}
         >
-          <FiTerminal className="w-3 h-3" aria-hidden="true" />
-          <span>SHELL</span>
+          <FiTerminal className="h-4 w-4" aria-hidden="true" />
         </button>
       </header>
 
-      {/* ════ Mobile Fixed Bottom Navigation Bar (< md, 4 clean icons) ════ */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 h-16 pb-[env(safe-area-inset-bottom)] flex items-center justify-around border-t border-hairline bg-bg/95 backdrop-blur-md"
+        className="fixed bottom-0 left-0 right-0 z-50 flex h-[68px] items-center justify-around border-t border-hairline bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
         aria-label="Mobile bottom navigation"
       >
         {NAV_ITEMS.map(({ id, label, Icon }) => {
@@ -142,28 +145,28 @@ export default function Navigation() {
             <a
               key={id}
               href={`#${id}`}
-              onClick={(e) => {
-                e.preventDefault();
+              onClick={(event) => {
+                event.preventDefault();
                 scrollTo(id);
               }}
-              className={`relative flex flex-col items-center justify-center gap-1 px-4 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] transition-colors ${
+              aria-current={isActive ? "location" : undefined}
+              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[8px] uppercase tracking-[0.08em] transition-colors ${
                 isActive ? "text-vermilion" : "text-muted"
               }`}
             >
               {isActive && (
                 <span
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-[2px] bg-vermilion"
+                  className="absolute top-0 h-0.5 w-6 rounded-full bg-vermilion"
                   aria-hidden="true"
                 />
               )}
-              <Icon className="w-4 h-4" aria-hidden="true" />
-              <span>{label}</span>
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span className="truncate">{label}</span>
             </a>
           );
         })}
       </nav>
 
-      {/* ════ Restyled Interactive Shell & Command Palette ════ */}
       <DevShell
         terminalOpen={terminalOpen}
         setTerminalOpen={setTerminalOpen}

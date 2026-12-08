@@ -24,8 +24,8 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Yash Oberoi | Portfolio",
-  description: "Full-Stack Developer & AI Enthusiast",
+  title: "Yash Oberoi — Full-Stack Developer",
+  description: "Full-stack developer building thoughtful digital products.",
 };
 
 export default function RootLayout({

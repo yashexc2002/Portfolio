@@ -1,27 +1,22 @@
 @import "tailwindcss";
 
-/* ══════════════════════════════════════════
-   ARCHITECTURAL EDITORIAL DARK — Design Tokens
-   ══════════════════════════════════════════ */
-
 @theme {
-  --color-bg:             #0D0D0F;
-  --color-elevated:       #141416;
-  --color-surface:        #1A1A1E;
-  --color-bone:           #F2EFE9;
-  --color-muted:          #9B978E;
-  --color-vermilion:      #E85D2A;
-  --color-hairline:       rgba(242, 239, 233, 0.09);
-  --color-hairline-hover: rgba(242, 239, 233, 0.22);
-  --color-vermilion-dim:  rgba(232, 93, 42, 0.14);
+  --color-bg: #090b0a;
+  --color-elevated: #111512;
+  --color-surface: #191e1a;
+  --color-bone: #f2f1ec;
+  --color-muted: #a1a79f;
+  --color-vermilion: #b8d7a5;
+  --color-hairline: rgba(242, 241, 236, 0.1);
+  --color-hairline-hover: rgba(184, 215, 165, 0.38);
+  --color-vermilion-dim: rgba(184, 215, 165, 0.1);
 
-  --font-sans:    var(--font-jakarta), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-display: var(--font-syne), system-ui, sans-serif;
-  --font-mono:    var(--font-jetbrains), ui-monospace, monospace;
-  --font-body:    var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-body: var(--font-jakarta), system-ui, sans-serif;
 }
 
-/* ─── Base & Sticky-Safe Overflow ─── */
 * {
   box-sizing: border-box;
 }
@@ -30,30 +25,20 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
   overflow-x: clip;
+  color-scheme: dark;
+  background: var(--color-bg);
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  background-color: var(--color-bg);
+  background: var(--color-bg);
   color: var(--color-bone);
   font-family: var(--font-body);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-}
-
-/* Subtle fine-grain editorial texture overlay */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 256px 256px;
 }
 
 ::selection {
@@ -73,29 +58,25 @@ input {
 }
 
 :focus-visible {
-  outline: 1px solid var(--color-vermilion);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-vermilion);
+  outline-offset: 4px;
 }
 
-/* ─── Subtle 3D Perspective Utility ─── */
 .perspective-panel {
   transform-style: preserve-3d;
   will-change: transform;
 }
 
-/* ─── Reduced Motion ─── */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  body::after {
-    display: none;
   }
 }

@@ -64,10 +64,10 @@ export default function HeroScene() {
     container.appendChild(renderer.domElement);
 
     /* ── Architectural Studio Lighting ── */
-    const ambientLight = new THREE.AmbientLight(0xf2efe9, 0.75);
-    const keyLight = new THREE.DirectionalLight(0xf2efe9, 2.2);
+    const ambientLight = new THREE.AmbientLight(0xf2f1ec, 0.75);
+    const keyLight = new THREE.DirectionalLight(0xf2f1ec, 2.2);
     keyLight.position.set(4, 5, 5);
-    const rimLight = new THREE.PointLight(0xe85d2a, 4.5, 14);
+    const rimLight = new THREE.PointLight(0x537164, 2.4, 14);
     rimLight.position.set(-3.2, -1.8, 3.2);
     const coolFill = new THREE.DirectionalLight(0x9b978e, 0.8);
     coolFill.position.set(-4, 3, -3);
@@ -85,30 +85,30 @@ export default function HeroScene() {
     });
 
     const vermilionMetalMat = new THREE.MeshStandardMaterial({
-      color: 0xe85d2a,
+      color: 0x537164,
       metalness: 0.55,
       roughness: 0.32,
-      emissive: 0xe85d2a,
-      emissiveIntensity: 0.18,
+      emissive: 0x537164,
+      emissiveIntensity: 0.08,
     });
 
     const wireBoneMat = new THREE.MeshBasicMaterial({
-      color: 0xf2efe9,
+      color: 0xf2f1ec,
       wireframe: true,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.12,
     });
 
     const edgeBoneMat = new THREE.LineBasicMaterial({
-      color: 0xf2efe9,
+      color: 0xf2f1ec,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.24,
     });
 
     const edgeVermilionMat = new THREE.LineBasicMaterial({
-      color: 0xe85d2a,
+      color: 0x537164,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.5,
     });
 
     const disposables: Array<{ dispose: () => void }> = [

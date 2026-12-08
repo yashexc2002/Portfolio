@@ -22,30 +22,30 @@ export interface DsaStatItem {
 
 export const PORTFOLIO_PROFILE = {
   name: "Yash Oberoi",
-  firstName: "YASH",
-  lastName: "OBEROI",
-  meta: "Full-Stack Developer & AI Enthusiast",
-  tagline: "Crafting Scalable Web & AI",
+  meta: "Full-Stack Developer · Web & AI",
   profileImage: "/profile.jpg",
   resumeLink: "/resume.pdf",
   resumePending: true,
   contactBio:
     "Always open to discussing scalable architecture, AI integrations, or exploring open-source collaborations.",
   dsaBio:
-    "Beyond building seamless web interfaces, my core lies in algorithmic thinking. Leveraging JavaScript and C++ to deconstruct complex computational problems with efficient, scalable solutions.",
+    "I enjoy problem-solving, learning new technologies, and exploring how thoughtful engineering can make complex tasks feel simple.",
 } as const;
 
-export const PROJECTS_DATA: ProjectItem[] = [
+export const PRODUCTS_DATA: ProjectItem[] = [
   {
-    id: "01",
+    id: "algo-arena",
     slug: "algo-arena",
     title: "Algo Arena",
-    desc: "A fast, clean, and distraction-free DSA progress tracker. Built to help developers stay consistent with topic-wise tracking, progress visualization, and seamless UI.",
+    desc: "A focused DSA progress tracker built to help developers practise consistently, follow topic-wise progress, and see how far they have come.",
     link: "https://algo-arena.in",
     stack: ["Next.js", "Tailwind CSS", "Firebase"],
   },
+];
+
+export const PROJECTS_DATA: ProjectItem[] = [
   {
-    id: "02",
+    id: "air-juggler",
     slug: "air-juggler",
     title: "Air Juggler",
     desc: "Hand-tracking interactive experience powered by computer vision.",
@@ -53,7 +53,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     stack: ["Next.js", "TypeScript", "MediaPipe", "TensorFlow.js"],
   },
   {
-    id: "03",
+    id: "reflex-flow",
     slug: "reflex-flow",
     title: "Reflex Flow",
     desc: "A fast-paced reaction time challenge with fluid animations.",
@@ -61,7 +61,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     stack: ["Next.js", "TypeScript", "Framer"],
   },
   {
-    id: "04",
+    id: "shopvilla",
     slug: "shopvilla",
     title: "Shopvilla",
     desc: "Full-stack hybrid e-commerce platform with secure payments.",
@@ -69,7 +69,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     stack: ["Next.js", "Express", "MongoDB"],
   },
   {
-    id: "05",
+    id: "todo-list",
     slug: "todo-list",
     title: "Todo-List",
     desc: "Minimalist task management utilizing local browser storage.",
