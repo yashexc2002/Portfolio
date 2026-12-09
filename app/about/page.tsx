@@ -23,7 +23,7 @@ export default function AboutPage() {
       <main className="relative z-10 mx-auto w-full max-w-[1160px] flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <DetailHeroDrop>
           <section className="swatch-panel p-6 sm:p-9 flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8">
-            <div className="w-28 sm:w-36 shrink-0 rounded-[6px] border border-white/10 bg-raised/70 shadow-[0_0_40px_rgba(242,242,239,0.05),0_18px_40px_rgba(2,2,3,0.65),inset_0_1px_0_rgba(242,242,239,0.18)]">
+            <div className="w-28 sm:w-36 shrink-0 rounded-[6px] border border-[rgba(var(--accent-rgb),0.45)] bg-raised/80 shadow-[0_0_40px_rgba(var(--accent-rgb),0.14),0_18px_40px_rgba(2,2,3,0.72),inset_0_1px_0_rgba(var(--accent-rgb),0.3)]">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[5px]">
                 <Image
                   src={PORTFOLIO_PROFILE.profileImage}
@@ -36,7 +36,7 @@ export default function AboutPage() {
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-gloss/30 via-gloss/10 to-transparent"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[rgba(var(--accent-rgb),0.34)] via-[rgba(var(--accent-rgb),0.12)] to-transparent"
                 />
               </div>
             </div>

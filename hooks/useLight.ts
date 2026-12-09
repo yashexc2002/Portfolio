@@ -170,13 +170,27 @@ export function useLight(options: UseLightOptions = {}) {
     updateBounds();
     state.lastPointerAt = performance.now() - idleAfterMs;
 
-    const writeRootVars = (lx: number, ly: number) => {
+    let lastWrittenLx = -1;
+    let lastWrittenLy = -1;
+    let lastNotifiedLx = -1;
+    let lastNotifiedLy = -1;
+
+    const writeRootVars = (lx: number, ly: number, force = false) => {
+      if (
+        !force &&
+        Math.abs(lx - lastWrittenLx) <= 0.0018 &&
+        Math.abs(ly - lastWrittenLy) <= 0.0018
+      ) {
+        return;
+      }
+      lastWrittenLx = lx;
+      lastWrittenLy = ly;
       const root = document.documentElement.style;
       root.setProperty("--lx", lx.toFixed(4));
       root.setProperty("--ly", ly.toFixed(4));
     };
 
-    writeRootVars(state.lx, state.ly);
+    writeRootVars(state.lx, state.ly, true);
 
     const setFromClient = (clientX: number, clientY: number, isTouch: boolean) => {
       const now = performance.now();
@@ -194,7 +208,9 @@ export function useLight(options: UseLightOptions = {}) {
       if (reducedMotion || isTouch) {
         state.lx = nx;
         state.ly = ny;
-        writeRootVars(nx, ny);
+        if (reducedMotion) {
+          writeRootVars(nx, ny);
+        }
       }
     };
 
@@ -248,7 +264,15 @@ export function useLight(options: UseLightOptions = {}) {
       state.vyPx *= 0.82;
 
       writeRootVars(state.lx, state.ly);
-      frameListenersRef.current.forEach((fn) => fn(state, now));
+
+      if (
+        Math.abs(state.lx - lastNotifiedLx) > 0.0008 ||
+        Math.abs(state.ly - lastNotifiedLy) > 0.0008
+      ) {
+        lastNotifiedLx = state.lx;
+        lastNotifiedLy = state.ly;
+        frameListenersRef.current.forEach((fn) => fn(state, now));
+      }
 
       rafId = window.requestAnimationFrame(tick);
     };

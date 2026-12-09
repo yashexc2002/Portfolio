@@ -43,7 +43,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-accent="ghost"
+      data-accent="crimson"
       className={`${bodoniModa.variable} ${hankenGrotesk.variable}`}
     >
       <body className="fabric-canvas text-white antialiased">{children}</body>

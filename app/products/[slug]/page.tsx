@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import WorkDetail from "@/components/WorkDetail";
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductDetailPage({ params }: Props) {
+async function ProductDetailContent({ params }: Props) {
   const { slug } = await params;
   const item = getWorkBySlug("product", slug);
 
@@ -47,4 +48,12 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const nextItem = getNextWorkItem(item);
   return <WorkDetail item={item} nextItem={nextItem} />;
+}
+
+export default function ProductDetailPage({ params }: Props) {
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <ProductDetailContent params={params} />
+    </Suspense>
+  );
 }
