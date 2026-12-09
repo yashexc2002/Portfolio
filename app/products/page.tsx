@@ -1,62 +1,50 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import TopNav from "@/components/TopNav";
-import StaticFabricBackdrop from "@/components/background/StaticFabricBackdrop";
-import SkylineSvg from "@/components/SkylineSvg";
-import DetailHeroDrop from "@/components/DetailHeroDrop";
-import HangingCard from "@/components/HangingCard";
-import { getProducts } from "@/data/work";
+import { notFound } from "next/navigation";
+import WorkDetail from "@/components/WorkDetail";
+import {
+  getNextWorkItem,
+  getProducts,
+  getWorkBySlug,
+} from "@/data/work";
 
-export const metadata: Metadata = {
-  title: "Products",
-  description: "Software products built and shipped by Yash Oberoi.",
+type Props = {
+  params: Promise<{ slug: string }>;
 };
 
-export default function ProductsPage() {
-  const products = getProducts();
+export function generateStaticParams() {
+  return getProducts().map((item) => ({ slug: item.slug }));
+}
 
-  return (
-    <div className="relative min-h-dvh flex flex-col justify-between overflow-x-clip">
-      <StaticFabricBackdrop />
-      <TopNav />
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const item = getWorkBySlug("product", slug);
 
-      <main className="relative z-10 mx-auto w-full max-w-[1160px] flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <DetailHeroDrop>
-          <div className="swatch-panel p-6 sm:p-8">
-            <h1 className="font-bodoni text-[clamp(38px,5.5vw,64px)] font-semibold leading-[0.98] headline-underglow">
-              Products
-            </h1>
-            <p className="mt-3 max-w-[68ch] text-sm sm:text-base leading-relaxed text-white/88">
-              Focused tools built for real everyday workflows.
-            </p>
-          </div>
-        </DetailHeroDrop>
+  if (!item) {
+    return {
+      title: "Product not found",
+      description: "The requested product could not be found.",
+    };
+  }
 
-        <section aria-label="All products" className="mt-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {products.map((product) => (
-              <HangingCard
-                key={product.slug}
-                item={product}
-                showEyelet={false}
-                swayEnabled={false}
-                className="w-full"
-              />
-            ))}
-          </div>
-        </section>
+  return {
+    title: item.title,
+    description: item.tagline,
+    openGraph: {
+      title: `${item.title} — Yash Oberoi`,
+      description: item.tagline,
+      images: item.cover ? [item.cover] : undefined,
+    },
+  };
+}
 
-        <div className="mt-10">
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] items-center justify-center btn-hairline px-5 py-2.5 text-sm font-medium transition-colors duration-150"
-          >
-            Back to home
-          </Link>
-        </div>
-      </main>
+export default async function ProductDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const item = getWorkBySlug("product", slug);
 
-      <SkylineSvg />
-    </div>
-  );
+  if (!item) {
+    notFound();
+  }
+
+  const nextItem = getNextWorkItem(item);
+  return <WorkDetail item={item} nextItem={nextItem} />;
 }
