@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import CardPatternCover from "@/components/CardPatternCover";
@@ -54,6 +54,7 @@ export default function HangingCard({
   onDragThreadState,
 }: HangingCardProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const pivotRef = useRef<HTMLDivElement>(null);
   const leanRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLAnchorElement>(null);
@@ -180,6 +181,14 @@ export default function HangingCard({
   useEffect(() => {
     return () => stopSpring();
   }, [stopSpring]);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    isYankingRef.current = false;
+    if (pivotRef.current) gsap.set(pivotRef.current, { clearProps: "transform" });
+    if (webShotRef.current) gsap.set(webShotRef.current, { clearProps: "all" });
+  }, [pathname]);
 
   const { contextSafe } = useGSAP({ scope: pivotRef });
 

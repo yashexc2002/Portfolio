@@ -1,9 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import TopNav from "@/components/TopNav";
 import StaticFabricBackdrop from "@/components/background/StaticFabricBackdrop";
 import SkylineSvg from "@/components/SkylineSvg";
-import CardPatternCover from "@/components/CardPatternCover";
 import DetailHeroDrop from "@/components/DetailHeroDrop";
 import { getWorkHref, type WorkItem } from "@/data/work";
 
@@ -134,50 +132,6 @@ export default function WorkDetail({ item, nextItem }: WorkDetailProps) {
               ))}
             </div>
           </div>
-        </section>
-
-        {/* Screenshots */}
-        <section className="mt-6 swatch-panel p-6">
-          <h2 className="font-bodoni text-2xl font-semibold text-white">
-            Screenshots
-          </h2>
-
-          {item.screenshots.length > 0 ? (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {item.screenshots.map((src, idx) => (
-                <div
-                  key={src}
-                  className="relative aspect-video overflow-hidden rounded-[6px] border border-white/10 bg-abyss"
-                >
-                  <Image
-                    src={src}
-                    alt={`${item.title} screenshot ${idx + 1}`}
-                    fill
-                    quality={90}
-                    loading="lazy"
-                    sizes="(max-width: 640px) 100vw, 480px"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-[260px_1fr] items-center gap-5 rounded-[6px] border border-white/10 bg-abyss/75 p-4">
-              <div className="relative h-28 w-full overflow-hidden rounded-[4px] border border-white/10">
-                <CardPatternCover
-                  slug={item.slug}
-                  title={item.title}
-                  cover={item.cover}
-                />
-              </div>
-              <p className="max-w-[68ch] text-sm leading-relaxed text-white/80">
-                Preview artwork shown while screenshots are being captured.
-                {item.liveUrl
-                  ? " Use Open live site above to inspect the deployed build directly."
-                  : ""}
-              </p>
-            </div>
-          )}
         </section>
 
         {/* Bottom navigation */}
