@@ -98,13 +98,13 @@ export default function HangingCard({
     const delay = -((h % 350) / 100);
     return {
       transformOrigin: "top center",
-      touchAction: "none",
-      WebkitTouchCallout: "none",
+      touchAction: swayEnabled ? "none" : "manipulation",
+      WebkitTouchCallout: swayEnabled ? "none" : undefined,
       "--sway-dir": String(dir),
       "--sway-dur": `${dur.toFixed(2)}s`,
       "--sway-delay": `${delay.toFixed(2)}s`,
     } as React.CSSProperties;
-  }, [slug]);
+  }, [slug, swayEnabled]);
 
   const stopSpring = useCallback(() => {
     if (springRafRef.current) {
@@ -220,8 +220,8 @@ export default function HangingCard({
   );
 
   const handlePointerDown = (e: React.PointerEvent<HTMLAnchorElement>) => {
-    e.stopPropagation();
     if (!swayEnabled || isYankingRef.current) return;
+    e.stopPropagation();
     if (e.button !== 0 && e.pointerType === "mouse") return;
 
     const reducedMotion = window.matchMedia(
@@ -475,7 +475,9 @@ export default function HangingCard({
           onPointerCancel={finishDrag}
           onClick={handleClick}
           className={`group relative block w-full min-h-[44px] swatch-card transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-rgb),0.74)] hover:shadow-[0_0_44px_rgba(var(--accent-rgb),0.22),0_22px_46px_rgba(2,2,3,0.78),inset_0_1px_0_rgba(var(--accent-rgb),0.45)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--accent)] ${
-            swayEnabled ? "md:cursor-grab md:active:cursor-grabbing" : ""
+            swayEnabled
+              ? "md:cursor-grab md:active:cursor-grabbing"
+              : "touch-manipulation"
           } ${compactRow ? "flex items-center gap-3 p-2" : "overflow-hidden"}`}
         >
           {/* Inset stitched seam (cards only, 1px dashed Accent at 52%, 6px inside edge) */}
