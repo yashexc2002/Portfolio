@@ -25,10 +25,10 @@ export function renderComicOgImage({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "linear-gradient(135deg, #020203 0%, #08090B 56%, #020203 100%)",
+          background: "linear-gradient(135deg, #020203 0%, #08090B 56%, #180608 100%)",
           color: "#F2F2EF",
           padding: "58px 64px",
-          border: "1px solid rgba(242, 242, 239, 0.12)",
+          border: "1px solid rgba(225, 38, 45, 0.35)",
         }}
       >
         <div
@@ -44,7 +44,7 @@ export function renderComicOgImage({
               alignItems: "center",
               backgroundColor: "#101114",
               color: "#F2F2EF",
-              border: "1px solid rgba(242, 242, 239, 0.18)",
+              border: "1px solid rgba(225, 38, 45, 0.55)",
               borderRadius: "6px",
               padding: "10px 22px",
               fontSize: 24,
@@ -58,7 +58,7 @@ export function renderComicOgImage({
               display: "flex",
               backgroundColor: "#101114",
               color: "#E9EDF3",
-              border: "1px solid rgba(242, 242, 239, 0.14)",
+              border: "1px solid rgba(225, 38, 45, 0.42)",
               borderRadius: "6px",
               padding: "10px 22px",
               fontSize: 22,
@@ -74,9 +74,9 @@ export function renderComicOgImage({
             display: "flex",
             flexDirection: "column",
             backgroundColor: "#101114",
-            border: "1px solid rgba(242, 242, 239, 0.14)",
+            border: "1px solid rgba(225, 38, 45, 0.38)",
             borderRadius: "6px",
-            boxShadow: "0 0 40px rgba(242, 242, 239, 0.05), 0 24px 56px rgba(2, 2, 3, 0.72)",
+            boxShadow: "0 0 40px rgba(225, 38, 45, 0.14), 0 24px 56px rgba(2, 2, 3, 0.78)",
             padding: "46px 50px",
           }}
         >

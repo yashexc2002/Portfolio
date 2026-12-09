@@ -11,7 +11,6 @@ function PatternArt({ slug }: { slug: string }) {
   const uid = useId();
   const bgId = `bg-${uid}`;
   const gridId = `grid-${uid}`;
-  const grainId = `grain-${uid}`;
   const liftId = `lift-${uid}`;
 
   const renderSharedBackdrop = () => (
@@ -32,22 +31,10 @@ function PatternArt({ slug }: { slug: string }) {
           />
         </pattern>
         <radialGradient id={liftId} cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor="var(--color-gloss)" stopOpacity="0.1" />
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.14" />
           <stop offset="65%" stopColor="var(--color-slate)" stopOpacity="0.05" />
           <stop offset="100%" stopColor="var(--color-abyss)" stopOpacity="0" />
         </radialGradient>
-        <filter id={grainId} x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.85"
-            numOctaves="2"
-            stitchTiles="stitch"
-          />
-          <feColorMatrix type="saturate" values="0" />
-          <feComponentTransfer>
-            <feFuncA type="linear" slope="0.05" />
-          </feComponentTransfer>
-        </filter>
       </defs>
       <rect width="240" height="112" fill={`url(#${bgId})`} />
       <rect width="240" height="112" fill={`url(#${gridId})`} />
@@ -55,9 +42,8 @@ function PatternArt({ slug }: { slug: string }) {
     </>
   );
 
-  const renderGrainOverlay = () => (
-    <rect width="240" height="112" filter={`url(#${grainId})`} opacity="0.9" />
-  );
+  // Zero-filter light sheen keeps SVG cover rasterization instantaneous during card sway
+  const renderGrainOverlay = () => null;
 
   switch (slug) {
     case "algo-arena":

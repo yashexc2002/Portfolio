@@ -31,9 +31,9 @@ export default function StaticFabricBackdrop() {
         className="fabric-weave-lit absolute inset-0"
         style={{
           WebkitMaskImage:
-            "radial-gradient(240px circle at calc(var(--lx, 0.5) * 100%) calc(var(--ly, 0.38) * 100%), rgba(0,0,0,0.88) 0%, transparent 74%)",
+            "radial-gradient(62% 58% at 62% 28%, rgba(0,0,0,0.84) 0%, transparent 78%)",
           maskImage:
-            "radial-gradient(240px circle at calc(var(--lx, 0.5) * 100%) calc(var(--ly, 0.38) * 100%), rgba(0,0,0,0.88) 0%, transparent 74%)",
+            "radial-gradient(62% 58% at 62% 28%, rgba(0,0,0,0.84) 0%, transparent 78%)",
         }}
       />
 
@@ -58,7 +58,7 @@ export default function StaticFabricBackdrop() {
           <path d="M 1160 90 Q 1240 165 1360 215" />
           <path d="M 970 155 Q 1120 275 1310 345" />
         </g>
-        <g fill="none" stroke="var(--color-gloss)" strokeOpacity="0.085" strokeWidth="1">
+        <g fill="none" stroke="var(--accent)" strokeOpacity="0.16" strokeWidth="1">
           <line x1="1450" y1="-10" x2="880" y2="510" />
           <line x1="1450" y1="-10" x2="1080" y2="620" />
           <line x1="1450" y1="-10" x2="760" y2="290" />
@@ -68,21 +68,23 @@ export default function StaticFabricBackdrop() {
         </g>
       </svg>
 
-      {/* CSS-only Gloss wet specular torch */}
+      {/* CSS-only crimson suit specular torch */}
+      <div
+        className="pointer-events-none absolute top-0 left-0 h-[600px] w-[600px] will-change-transform"
+        style={{
+          transform:
+            "translate3d(calc(var(--lx, 0.5) * 100vw - 300px), calc(var(--ly, 0.38) * 100vh - 300px), 0)",
+          background:
+            "radial-gradient(circle, rgba(225, 38, 45, 0.13) 0%, rgba(225, 38, 45, 0.05) 24%, rgba(225, 38, 45, 0.014) 56%, transparent 82%)",
+        }}
+      />
+
+      {/* Ambient mist + Abyss vignette + HD 512px grain */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(300px circle at calc(var(--lx, 0.5) * 100%) calc(var(--ly, 0.38) * 100%), rgba(233, 237, 243, 0.13) 0%, rgba(233, 237, 243, 0.05) 20%, rgba(233, 237, 243, 0.015) 56%, transparent 82%)",
-        }}
-      />
-
-      {/* Neutral fog radial gradient + Abyss vignette + HD 512px grain */}
-      <div
-        className="fog-layer-a pointer-events-none absolute -top-1/4 -left-1/4 h-[145vh] w-[135vw]"
-        style={{
-          background:
-            "radial-gradient(closest-side, rgba(138, 143, 152, 0.048) 0%, rgba(138, 143, 152, 0.018) 45%, transparent 76%)",
+            "radial-gradient(75% 60% at 24% 26%, rgba(138, 143, 152, 0.042) 0%, transparent 68%)",
         }}
       />
       <div

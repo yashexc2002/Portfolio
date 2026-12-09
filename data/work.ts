@@ -21,18 +21,18 @@ export const WORK_ITEMS: WorkItem[] = [
     title: "Algo Arena",
     category: "product",
     tagline:
-      "DSA prep tracker with a progress bar, Done checkboxes, and dark/light mode.",
+      "Pattern-first DSA training ground with 17 patterns, 276 quests, and local TensorFlow.js AI detection.",
     summary:
-      "A focused DSA progress tracker built to help developers practise consistently, follow topic-wise progress with a live progress bar, mark questions done with a per-question checkbox, and switch between dark and light mode.",
+      "A pattern-first DSA training ground built to rewire how you approach coding interviews. Practise 17 core DSA patterns across 276 curated quests with study guides, personal notes, a Done checkbox per question, a live progress bar, dark/light mode, an in-browser TensorFlow.js pattern detector (~5 ms), a 60-second Pattern Blitz, Blind Mock Interview mode, and a consistency heatmap with shareable cards.",
     problem:
-      "Practising data structures and algorithms across scattered sheets makes it easy to lose sight of overall topic coverage and daily momentum.",
+      "Solving hundreds of random questions still leaves you stuck on an unseen twist when interviews actually test how fast you spot the underlying pattern.",
     features: [
-      "Progress bar tracking overall and topic-wise completion",
-      "Done checkbox on every question for fast daily status updates",
-      "Dark and light mode toggle for long study sessions",
-      "Clean, distraction-free layout focused on steady practice",
+      "17 core DSA patterns and 276 curated quests with study guides, personal notes, and a one-click revision queue",
+      "In-browser AI Pattern Detector using local TensorFlow.js to spot the algorithm in ~5 ms",
+      "60-Second Pattern Blitz game and Blind Mock Interview mode with a 45-minute timer and hidden topic tags",
+      "Done checkbox per question, progress bar, dark/light mode, consistency heatmap, complexity cheatsheet, and shareable arena cards",
     ],
-    tech: ["Next.js", "Tailwind CSS", "Firebase"],
+    tech: ["Next.js", "TensorFlow.js", "Tailwind CSS", "Firebase"],
     liveUrl: "https://algo-arena.in",
     // TODO: Add repoUrl if Algo Arena repository is made public.
     status: "live",

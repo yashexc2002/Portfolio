@@ -32,7 +32,7 @@ export default function WorkDetail({ item, nextItem }: WorkDetailProps) {
               <span
                 className={`rounded-full border px-3 py-1 text-xs font-medium ${
                   item.status === "live"
-                    ? "border-white/25 bg-white/10 text-white"
+                    ? "border-[rgba(var(--accent-rgb),0.55)] bg-[rgba(var(--accent-rgb),0.18)] text-white"
                     : "border-white/15 bg-tar/70 text-white/80"
                 }`}
               >
