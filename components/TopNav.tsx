@@ -66,6 +66,14 @@ export default function TopNav({ transparent = false }: TopNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [muted, setMuted] = useState(false);
 
+  const handleRouteClick = (href: string) => {
+    webAudio.playUiTap(true);
+    if (href === "/projects") {
+      document.documentElement.classList.remove("home-no-scroll");
+      document.body.classList.remove("home-no-scroll");
+    }
+  };
+
   useEffect(() => {
     webAudio.initAutoArm();
     const syncMute = () => setMuted(webAudio.isMuted());
@@ -134,7 +142,7 @@ export default function TopNav({ transparent = false }: TopNavProps) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                onClick={() => webAudio.playUiTap(true)}
+                onClick={() => handleRouteClick(item.href)}
                 className={`inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-sm font-medium transition-colors duration-150 ${
                   active
                     ? "border border-[rgba(var(--accent-rgb),0.55)] bg-raised text-white shadow-[inset_0_1px_0_rgba(var(--accent-rgb),0.25)]"
@@ -258,7 +266,7 @@ export default function TopNav({ transparent = false }: TopNavProps) {
                   key={item.href}
                   href={item.href}
                   onClick={() => {
-                    webAudio.playUiTap(true);
+                    handleRouteClick(item.href);
                     setMenuOpen(false);
                   }}
                   className="flex min-h-[48px] items-center swatch-panel px-4 text-base font-medium text-white"

@@ -5,7 +5,7 @@ import StaticFabricBackdrop from "@/components/background/StaticFabricBackdrop";
 import SkylineSvg from "@/components/SkylineSvg";
 import DetailHeroDrop from "@/components/DetailHeroDrop";
 import HangingCard from "@/components/HangingCard";
-import { getProducts, getProjects } from "@/data/work";
+import { getProjects } from "@/data/work";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -14,7 +14,6 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   const projects = getProjects();
-  const products = getProducts();
 
   return (
     <div className="relative min-h-dvh flex flex-col justify-between overflow-x-clip">
@@ -46,25 +45,6 @@ export default function ProjectsPage() {
             ))}
           </div>
         </section>
-
-        {products.length > 0 && (
-          <section aria-label="Products" className="mt-10 pt-8 border-t border-white/10">
-            <h2 className="font-bodoni text-2xl font-semibold text-white mb-5">
-              Products
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {products.map((product) => (
-                <HangingCard
-                  key={product.slug}
-                  item={product}
-                  showEyelet={false}
-                  swayEnabled={false}
-                  className="w-full"
-                />
-              ))}
-            </div>
-          </section>
-        )}
 
         <div className="mt-10">
           <Link
