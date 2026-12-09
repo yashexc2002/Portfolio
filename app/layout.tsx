@@ -1,31 +1,38 @@
-import type { Metadata } from "next";
-import { Syne, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const syne = Syne({
+const bodoniModa = Bodoni_Moda({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-syne",
+  axes: ["opsz"],
+  variable: "--font-bodoni",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
+  variable: "--font-hanken",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
+export const viewport: Viewport = {
+  themeColor: "#08090B",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
-  title: "Yash Oberoi — Full-Stack Developer",
-  description: "Full-stack developer building thoughtful digital products.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "http://localhost:3000"),
+  ),
+  title: {
+    default: "Yash Oberoi — Web Developer",
+    template: "%s | Yash Oberoi",
+  },
+  description:
+    "Portfolio of Yash Oberoi, full-stack web developer building products and interactive web experiences.",
 };
 
 export default function RootLayout({
@@ -36,9 +43,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${jakarta.variable} ${jetbrains.variable} scroll-smooth`}
+      data-accent="ghost"
+      className={`${bodoniModa.variable} ${hankenGrotesk.variable}`}
     >
-      <body>{children}</body>
+      <body className="fabric-canvas text-white antialiased">{children}</body>
     </html>
   );
 }

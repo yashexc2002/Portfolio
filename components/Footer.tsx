@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { FiArrowUpRight, FiFileText } from "react-icons/fi";
 import { PORTFOLIO_PROFILE, SOCIAL_LINKS } from "@/lib/portfolio";
 
 const emptySubscribe = () => () => {};
@@ -17,81 +16,50 @@ export default function Footer() {
   );
 
   return (
-    <footer id="contact" className="bg-bg">
-      <div className="mx-auto max-w-[1280px] px-5 pb-28 pt-24 sm:px-8 md:pb-16 md:pt-32 lg:px-12">
-        <div className="border-b border-hairline pb-16">
-          <div>
-            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion">
-              04 / Get in touch
-            </p>
-            <h2 className="font-display text-[clamp(3rem,7vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.06em] text-bone">
-              Let&apos;s build
-              <br />
-              <span className="text-muted">something useful.</span>
-            </h2>
-            <p className="mt-6 max-w-xl text-sm leading-7 text-muted sm:text-base">
-              {PORTFOLIO_PROFILE.contactBio}
-            </p>
-          </div>
-        </div>
+    <section className="swatch-panel p-6 sm:p-9">
+      <h2 className="font-bodoni text-[clamp(32px,4.8vw,52px)] font-semibold leading-[1.02] headline-underglow">
+        Let&apos;s build something useful
+      </h2>
 
-        {/* Direct Links: GitHub, LinkedIn, and Résumé (no fake email) */}
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {SOCIAL_LINKS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center justify-between rounded-2xl border border-hairline bg-elevated/50 px-5 py-5 transition-colors duration-200 hover:border-hairline-hover hover:bg-elevated"
-            >
-              <div>
-                <span className="block font-mono text-[11px] tracking-[0.12em] uppercase text-bone group-hover:text-vermilion transition-colors">
-                  {item.label}
-                </span>
-                <span className="block font-mono text-[10px] text-muted mt-0.5 truncate max-w-[160px]">
-                  /{item.handle}
-                </span>
-              </div>
-              <FiArrowUpRight
-                className="w-4 h-4 text-muted group-hover:text-vermilion transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          ))}
+      <p className="mt-4 max-w-[68ch] text-sm sm:text-base leading-relaxed text-white/88">
+        {PORTFOLIO_PROFILE.contactBio}
+      </p>
 
-          <a
-            href={PORTFOLIO_PROFILE.resumeLink}
-            download
-            aria-disabled={PORTFOLIO_PROFILE.resumePending}
-            title="Resume file pending"
-            className="group flex items-center justify-between rounded-2xl border border-hairline bg-elevated/50 px-5 py-5 transition-colors duration-200 hover:border-hairline-hover hover:bg-elevated"
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {SOCIAL_LINKS.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-[56px] flex-col justify-center rounded-[6px] border border-white/10 bg-tar/85 px-4 py-3 transition-colors duration-150 hover:border-gloss/40 hover:bg-raised"
           >
-            <div>
-              <span className="block font-mono text-[11px] tracking-[0.12em] uppercase text-bone group-hover:text-vermilion transition-colors duration-150">
-                Résumé
-              </span>
-              <span className="block font-mono text-[10px] text-muted mt-0.5">
-                {PORTFOLIO_PROFILE.resumePending ? "[PENDING]" : "PDF"}
-              </span>
-            </div>
-            <FiFileText
-              className="w-4 h-4 text-muted group-hover:text-vermilion transition-colors duration-150"
-              aria-hidden="true"
-            />
-          </a>
-        </div>
-
-        {/* Bottom Metadata Row */}
-        <div className="mt-16 flex flex-col items-start justify-between gap-2 border-t border-hairline pt-6 sm:flex-row sm:items-center">
-          <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-muted/60">
-            © {year} {PORTFOLIO_PROFILE.name}
-          </span>
-          <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-muted/60">
-            {PORTFOLIO_PROFILE.meta}
-          </span>
-        </div>
+            <span className="text-sm font-medium text-white">{item.label}</span>
+            <span className="text-xs text-white/68 truncate">/{item.handle}</span>
+          </Link>
+        ))}
       </div>
-    </footer>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-white/10">
+        <a
+          href={PORTFOLIO_PROFILE.resumeLink}
+          download
+          title={
+            PORTFOLIO_PROFILE.resumePending
+              ? "Place your resume PDF at public/resume.pdf"
+              : "Download resume PDF"
+          }
+          className="inline-flex min-h-[44px] items-center justify-center btn-accent-quiet px-5 py-2.5 text-sm font-medium transition-all duration-150"
+        >
+          {PORTFOLIO_PROFILE.resumePending
+            ? "Resume (PDF pending)"
+            : "Download resume"}
+        </a>
+
+        <p className="text-xs font-normal text-white/68">
+          {year} {PORTFOLIO_PROFILE.name} — {PORTFOLIO_PROFILE.role}
+        </p>
+      </div>
+    </section>
   );
 }
