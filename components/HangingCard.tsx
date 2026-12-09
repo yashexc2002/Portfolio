@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import CardPatternCover from "@/components/CardPatternCover";
 import { getWorkHref, type WorkItem } from "@/data/work";
+import { webAudio } from "@/lib/webAudio";
 
 gsap.registerPlugin(useGSAP);
 
@@ -185,6 +186,7 @@ export default function HangingCard({
   const triggerWebYank = contextSafe(
     (pivot: HTMLDivElement, webShot: HTMLDivElement) => {
       gsap.killTweensOf(pivot);
+      webAudio.playCardThwip();
 
       const tl = gsap.timeline({
         onComplete: () => {
@@ -219,8 +221,7 @@ export default function HangingCard({
 
     stopSpring();
     setSwayPaused(true);
-    setCardActive(true);
-    onDragThreadState?.(slug, true);
+    webAudio.playUiTap(true);
 
     if (!reducedMotion && e.pointerType === "touch") {
       navigator.vibrate?.(10);
@@ -251,6 +252,8 @@ export default function HangingCard({
     const dist = Math.hypot(e.clientX - ds.startX, e.clientY - ds.startY);
     if (!ds.didDrag && dist > DRAG_THRESHOLD_PX) {
       ds.didDrag = true;
+      setCardActive(true);
+      onDragThreadState?.(slug, true);
     }
 
     if (ds.didDrag) {
@@ -277,8 +280,10 @@ export default function HangingCard({
     if (!ds.capturing || e.pointerId !== ds.pointerId) return;
 
     ds.capturing = false;
-    setCardActive(false);
-    onDragThreadState?.(slug, false);
+    if (ds.didDrag) {
+      setCardActive(false);
+      onDragThreadState?.(slug, false);
+    }
 
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -348,6 +353,7 @@ export default function HangingCard({
     }
 
     if (reducedMotion || !swayEnabled) {
+      webAudio.playCardThwip();
       try {
         sessionStorage.setItem("yo_intro_done", "1");
       } catch {
@@ -386,9 +392,12 @@ export default function HangingCard({
       data-card-active={cardActive ? "true" : "false"}
       data-sway-paused={swayPaused ? "true" : "false"}
       style={swayStyle}
-      onMouseEnter={() => {
+      onMouseEnter={(e) => {
         isHoveredRef.current = true;
-        if (!isYankingRef.current) setSwayPaused(true);
+        if (!isYankingRef.current) {
+          setSwayPaused(true);
+          webAudio.playThreadHover(e.clientX / (window.innerWidth || 1));
+        }
       }}
       onMouseLeave={() => {
         isHoveredRef.current = false;
@@ -416,11 +425,11 @@ export default function HangingCard({
         swayEnabled ? "hanging-sway" : ""
       } ${className}`}
     >
-      {/* Dynamic Gloss web line that shoots up when clicked */}
+      {/* Dynamic suit-red to silk web line that shoots up when clicked */}
       <div
         ref={webShotRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 w-[1.5px] h-[110dvh] bg-gradient-to-t from-gloss via-white/85 to-transparent opacity-0 origin-bottom shadow-[0_0_8px_rgba(233,237,243,0.65)]"
+        className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 w-[1.5px] h-[110dvh] bg-gradient-to-t from-[var(--accent)] via-gloss to-transparent opacity-0 origin-bottom shadow-[0_0_10px_rgba(var(--accent-rgb),0.75)]"
       />
 
       {/* Hairline eyelet pin connecting thread to card */}
@@ -429,9 +438,9 @@ export default function HangingCard({
           data-eyelet="true"
           data-eyelet-slug={slug}
           aria-hidden="true"
-          className="relative z-10 -mb-1.5 flex h-2.5 w-2.5 items-center justify-center rounded-full border border-gloss/65 bg-raised shadow-[0_0_6px_rgba(233,237,243,0.28)]"
+          className="relative z-10 -mb-1.5 flex h-2.5 w-2.5 items-center justify-center rounded-full border border-[rgba(var(--accent-rgb),0.72)] bg-raised shadow-[0_0_8px_rgba(var(--accent-rgb),0.4)]"
         >
-          <span className="h-1 w-1 rounded-full bg-white/85" />
+          <span className="h-1 w-1 rounded-full bg-[var(--accent)]" />
         </span>
       )}
 
@@ -441,7 +450,7 @@ export default function HangingCard({
           leanRef.current = node;
           onRegisterLean?.(node, slug, triggerExternalImpulse);
         }}
-        style={{ transformOrigin: "top center" }}
+        style={{ transformOrigin: "top center", willChange: "transform" }}
         className="w-full"
       >
         <Link
@@ -456,16 +465,16 @@ export default function HangingCard({
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
           onClick={handleClick}
-          className={`group relative block w-full min-h-[44px] swatch-card transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-gloss/35 hover:shadow-[0_0_44px_rgba(242,242,239,0.08),0_22px_46px_rgba(2,2,3,0.72),inset_0_1px_0_rgba(242,242,239,0.24)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-gloss ${
+          className={`group relative block w-full min-h-[44px] swatch-card transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-rgb),0.74)] hover:shadow-[0_0_44px_rgba(var(--accent-rgb),0.22),0_22px_46px_rgba(2,2,3,0.78),inset_0_1px_0_rgba(var(--accent-rgb),0.45)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--accent)] ${
             swayEnabled ? "md:cursor-grab md:active:cursor-grabbing" : ""
           } ${compactRow ? "flex items-center gap-3 p-2" : "overflow-hidden"}`}
         >
-          {/* Inset stitched seam (cards only, 1px dashed Accent at 35%, 6px inside edge) */}
+          {/* Inset stitched seam (cards only, 1px dashed Accent at 52%, 6px inside edge) */}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-[6px] z-20 rounded-[4px] border border-dashed"
             style={{
-              borderColor: "color-mix(in srgb, var(--accent) 35%, transparent)",
+              borderColor: "color-mix(in srgb, var(--accent) 52%, transparent)",
             }}
           />
 

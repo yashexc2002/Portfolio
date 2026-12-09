@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
 import { SiCodechef, SiLeetcode } from "react-icons/si";
 import { PORTFOLIO_PROFILE, SOCIAL_LINKS } from "@/lib/portfolio";
+import { webAudio } from "@/lib/webAudio";
 
 interface TopNavProps {
   transparent?: boolean;
@@ -31,9 +32,50 @@ function SocialIcon({ label }: { label: string }) {
   return <SiLeetcode className="w-4 h-4" aria-hidden="true" />;
 }
 
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      {muted ? (
+        <>
+          <line x1="22" y1="9" x2="16" y2="15" stroke="var(--accent)" />
+          <line x1="16" y1="9" x2="22" y2="15" stroke="var(--accent)" />
+        </>
+      ) : (
+        <>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="var(--accent)" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" strokeOpacity="0.6" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function TopNav({ transparent = false }: TopNavProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [muted, setMuted] = useState(false);
+
+  useEffect(() => {
+    webAudio.initAutoArm();
+    const syncMute = () => setMuted(webAudio.isMuted());
+    const id = window.requestAnimationFrame(syncMute);
+    const unsub = webAudio.subscribe(syncMute);
+    return () => {
+      window.cancelAnimationFrame(id);
+      unsub();
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -69,10 +111,11 @@ export default function TopNav({ transparent = false }: TopNavProps) {
         <Link
           href="/"
           aria-label="Yash Oberoi home"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center plaque-surface px-3 font-bodoni text-xl font-semibold leading-none text-white transition-colors duration-150 hover:border-gloss/45"
+          onClick={() => webAudio.playUiTap(true)}
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center plaque-surface px-3 font-bodoni text-xl font-semibold leading-none text-white transition-colors duration-150 hover:border-[rgba(var(--accent-rgb),0.68)]"
           style={{
             borderBottomColor:
-              "color-mix(in srgb, var(--accent) 48%, rgba(242, 242, 239, 0.12))",
+              "color-mix(in srgb, var(--accent) 68%, rgba(242, 242, 239, 0.12))",
           }}
         >
           YO
@@ -91,10 +134,11 @@ export default function TopNav({ transparent = false }: TopNavProps) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                onClick={() => webAudio.playUiTap(true)}
                 className={`inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-sm font-medium transition-colors duration-150 ${
                   active
-                    ? "border border-white/15 bg-raised text-white shadow-[inset_0_1px_0_rgba(242,242,239,0.2)]"
-                    : "text-white/78 hover:text-white hover:underline decoration-1 underline-offset-4"
+                    ? "border border-[rgba(var(--accent-rgb),0.55)] bg-raised text-white shadow-[inset_0_1px_0_rgba(var(--accent-rgb),0.25)]"
+                    : "text-white/78 hover:text-white hover:underline decoration-[var(--accent)] decoration-1 underline-offset-4"
                 }`}
               >
                 {item.label}
@@ -106,13 +150,14 @@ export default function TopNav({ transparent = false }: TopNavProps) {
             href={PORTFOLIO_PROFILE.resumeLink}
             download
             title={resumeTitle}
-            className="inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-sm font-medium text-white/78 transition-colors duration-150 hover:text-white hover:underline decoration-1 underline-offset-4"
+            onClick={() => webAudio.playUiTap(true)}
+            className="inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-sm font-medium text-white/78 transition-colors duration-150 hover:text-white hover:underline decoration-[var(--accent)] decoration-1 underline-offset-4"
           >
             Resume
           </a>
 
           <div
-            className="ml-1.5 flex items-center gap-1.5 border-l border-white/10 pl-2.5"
+            className="ml-1.5 flex items-center gap-1.5 border-l border-[rgba(var(--accent-rgb),0.22)] pl-2.5"
             aria-label="Social and coding profiles"
           >
             {SOCIAL_LINKS.map((social) => (
@@ -123,24 +168,51 @@ export default function TopNav({ transparent = false }: TopNavProps) {
                 rel="noopener noreferrer"
                 aria-label={social.label}
                 title={social.label}
-                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] border border-white/10 bg-raised text-white/78 shadow-[inset_0_1px_0_rgba(242,242,239,0.16)] transition-colors duration-150 hover:border-gloss/45 hover:text-white"
+                onClick={() => webAudio.playUiTap(true)}
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] border border-[rgba(var(--accent-rgb),0.25)] bg-raised text-white/80 shadow-[inset_0_1px_0_rgba(var(--accent-rgb),0.18)] transition-colors duration-150 hover:border-[rgba(var(--accent-rgb),0.72)] hover:text-white"
               >
                 <SocialIcon label={social.label} />
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => webAudio.toggleMute()}
+              aria-label={muted ? "Turn sound on" : "Turn sound off"}
+              aria-pressed={!muted}
+              title={muted ? "Sound off — click to enable" : "Sound on — click to mute"}
+              className="inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-[6px] border border-[rgba(var(--accent-rgb),0.25)] bg-raised text-white/80 shadow-[inset_0_1px_0_rgba(var(--accent-rgb),0.18)] transition-colors duration-150 hover:border-[rgba(var(--accent-rgb),0.72)] hover:text-white"
+            >
+              <SoundIcon muted={muted} />
+            </button>
           </div>
         </nav>
 
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav-drawer"
-          className="md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center plaque-surface px-4 text-sm font-medium text-white cursor-pointer"
-        >
-          {menuOpen ? "Close" : "Menu"}
-        </button>
+        {/* Mobile sound & menu trigger */}
+        <div className="md:hidden flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => webAudio.toggleMute()}
+            aria-label={muted ? "Turn sound on" : "Turn sound off"}
+            aria-pressed={!muted}
+            title={muted ? "Sound off" : "Sound on"}
+            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center plaque-surface text-white"
+          >
+            <SoundIcon muted={muted} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              webAudio.playUiTap(true);
+              setMenuOpen((prev) => !prev);
+            }}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center plaque-surface px-4 text-sm font-medium text-white cursor-pointer"
+          >
+            {menuOpen ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
 
       {/* Mobile full-screen menu drawer */}
@@ -173,7 +245,10 @@ export default function TopNav({ transparent = false }: TopNavProps) {
             <nav aria-label="Mobile links" className="mt-5 flex flex-col gap-2.5">
               <Link
                 href="/"
-                onClick={() => setMenuOpen(false)}
+                onClick={() => {
+                  webAudio.playUiTap(true);
+                  setMenuOpen(false);
+                }}
                 className="flex min-h-[48px] items-center swatch-panel px-4 text-base font-medium text-white"
               >
                 Home
@@ -182,7 +257,10 @@ export default function TopNav({ transparent = false }: TopNavProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => {
+                    webAudio.playUiTap(true);
+                    setMenuOpen(false);
+                  }}
                   className="flex min-h-[48px] items-center swatch-panel px-4 text-base font-medium text-white"
                 >
                   {item.label}
@@ -192,7 +270,10 @@ export default function TopNav({ transparent = false }: TopNavProps) {
                 href={PORTFOLIO_PROFILE.resumeLink}
                 download
                 title={resumeTitle}
-                onClick={() => setMenuOpen(false)}
+                onClick={() => {
+                  webAudio.playUiTap(true);
+                  setMenuOpen(false);
+                }}
                 className="flex min-h-[48px] items-center btn-accent-quiet px-4 text-base font-medium text-white"
               >
                 Resume

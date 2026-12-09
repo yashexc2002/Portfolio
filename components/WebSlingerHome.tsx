@@ -18,6 +18,7 @@ import HangingCard from "@/components/HangingCard";
 import { useLight } from "@/hooks/useLight";
 import { type WorkItem } from "@/data/work";
 import { PORTFOLIO_PROFILE } from "@/lib/portfolio";
+import { webAudio } from "@/lib/webAudio";
 
 gsap.registerPlugin(useGSAP);
 
@@ -220,9 +221,9 @@ function WebThreadsSvg({
             <path
               d={pathD}
               fill="none"
-              stroke="var(--color-gloss)"
+              stroke={isBright ? "var(--accent)" : "var(--color-gloss)"}
               strokeWidth={isBright ? "1.35" : "1"}
-              strokeOpacity={isBright ? "0.95" : "0.6"}
+              strokeOpacity={isBright ? "0.95" : "0.52"}
               style={{
                 transition: "stroke-opacity 180ms ease, stroke-width 180ms ease",
               }}
@@ -246,7 +247,7 @@ function WebThreadsSvg({
               cx={line.x1}
               cy={line.y1}
               r="1.5"
-              fill="var(--color-gloss)"
+              fill={isBright ? "var(--accent)" : "var(--color-gloss)"}
               fillOpacity={isBright ? "0.98" : "0.65"}
             />
           </g>
@@ -280,6 +281,7 @@ export default function WebSlingerHome({
   // Card DOM caches for speculars & spring shake
   const cardSurfaceMapRef = useRef<Map<string, HTMLElement>>(new Map());
   const cachedRectsRef = useRef<Map<string, DOMRect>>(new Map());
+  const prevMxMyRef = useRef<Map<string, { mx: number; my: number }>>(new Map());
   const leanNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const leanQuickToRef = useRef<
     Map<
@@ -517,14 +519,23 @@ export default function WebSlingerHome({
       const pxX = light.lx * light.width;
       const pxY = light.ly * light.height;
 
-      // Update each visible card's local specular --mx / --my from cached rect
+      // Update each visible card's local specular --mx / --my from cached rect only when shifted meaningfully
       cardSurfaceMapRef.current.forEach((el, slug) => {
         const rect = cachedRectsRef.current.get(slug);
         if (!rect || rect.width <= 0 || rect.height <= 0) return;
-        const mx = (((pxX - rect.left) / rect.width) * 100).toFixed(2);
-        const my = (((pxY - rect.top) / rect.height) * 100).toFixed(2);
-        el.style.setProperty("--mx", `${mx}%`);
-        el.style.setProperty("--my", `${my}%`);
+        const mxNum = ((pxX - rect.left) / rect.width) * 100;
+        const myNum = ((pxY - rect.top) / rect.height) * 100;
+        const prev = prevMxMyRef.current.get(slug);
+        if (
+          prev &&
+          Math.abs(mxNum - prev.mx) < 0.6 &&
+          Math.abs(myNum - prev.my) < 0.6
+        ) {
+          return;
+        }
+        prevMxMyRef.current.set(slug, { mx: mxNum, my: myNum });
+        el.style.setProperty("--mx", `${mxNum.toFixed(1)}%`);
+        el.style.setProperty("--my", `${myNum.toFixed(1)}%`);
       });
 
       if (reducedMotion) return;
@@ -545,30 +556,34 @@ export default function WebSlingerHome({
     return () => unsub();
   }, [pathname, reducedMotion, registerFrameListener]);
 
-  // Desktop pointer proximity: cards lean away up to 2deg within 150px
+  // Desktop pointer proximity: cards lean away up to 2deg within 150px (coalesced in rAF using cached rects)
   useEffect(() => {
     if (pathname !== "/" || reducedMotion) return;
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      if (draggedSlug !== null) return;
+    let proxRaf = 0;
+    let lastX = 0;
+    let lastY = 0;
 
+    const evaluateProximity = () => {
+      proxRaf = 0;
       let closestSlug: string | null = null;
       let closestDist = 150;
 
       leanNodesRef.current.forEach((node, slug) => {
         if (node.offsetParent === null) return;
         const quick = leanQuickToRef.current.get(slug);
-        if (!quick) return;
+        const r = cachedRectsRef.current.get(slug);
+        if (!quick || !r) return;
 
-        const r = node.getBoundingClientRect();
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
-        const dx = cx - e.clientX;
-        const dy = cy - e.clientY;
-        const clampedX = Math.max(r.left, Math.min(e.clientX, r.right));
-        const clampedY = Math.max(r.top, Math.min(e.clientY, r.bottom));
-        const dist = Math.hypot(e.clientX - clampedX, e.clientY - clampedY);
+        const dx = cx - lastX;
+        const dy = cy - lastY;
+        const clampedX = Math.max(r.left, Math.min(lastX, r.right));
+        const clampedY = Math.max(r.top, Math.min(lastY, r.bottom));
+        const ddx = lastX - clampedX;
+        const ddy = lastY - clampedY;
+        const dist = Math.sqrt(ddx * ddx + ddy * ddy);
 
         if (dist < 150) {
           const strength = 1 - dist / 150;
@@ -577,7 +592,7 @@ export default function WebSlingerHome({
           quick.rot(angle);
           quick.x(horizSign * strength * 3);
 
-          const centerDist = Math.hypot(dx, dy);
+          const centerDist = Math.sqrt(dx * dx + dy * dy);
           if (dist < closestDist || (closestSlug === null && centerDist < 260)) {
             closestDist = dist;
             closestSlug = slug;
@@ -591,7 +606,21 @@ export default function WebSlingerHome({
       setNearCardSlug((prev) => (prev === closestSlug ? prev : closestSlug));
     };
 
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      if (draggedSlug !== null) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!proxRaf) {
+        proxRaf = window.requestAnimationFrame(evaluateProximity);
+      }
+    };
+
     const onPointerLeave = () => {
+      if (proxRaf) {
+        window.cancelAnimationFrame(proxRaf);
+        proxRaf = 0;
+      }
       leanQuickToRef.current.forEach((quick) => {
         quick.rot(0);
         quick.x(0);
@@ -602,6 +631,7 @@ export default function WebSlingerHome({
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
     return () => {
+      if (proxRaf) window.cancelAnimationFrame(proxRaf);
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("mouseleave", onPointerLeave);
     };
@@ -774,7 +804,7 @@ export default function WebSlingerHome({
         >
           <div
             ref={desktopPhotoTiltRef}
-            className="relative w-[clamp(150px,13vw,202px)] rounded-[6px] border border-white/10 bg-raised/70 shadow-[0_0_40px_rgba(242,242,239,0.05),0_18px_40px_rgba(2,2,3,0.65),inset_0_1px_0_rgba(242,242,239,0.18)]"
+            className="relative w-[clamp(150px,13vw,202px)] rounded-[6px] border border-[rgba(var(--accent-rgb),0.45)] bg-raised/80 shadow-[0_0_40px_rgba(var(--accent-rgb),0.14),0_18px_40px_rgba(2,2,3,0.72),inset_0_1px_0_rgba(var(--accent-rgb),0.32)]"
           >
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[5px]">
               <Image
@@ -786,14 +816,14 @@ export default function WebSlingerHome({
                 sizes="(max-width: 1280px) 155px, 202px"
                 className="portrait-mask object-cover object-[50%_58%] scale-[1.35] saturate-[0.15] contrast-[1.12] brightness-[0.94]"
               />
-              {/* Cool-neutral highlight glaze + Gloss side rim light */}
+              {/* Subtle crimson suit highlight glaze + red-edge rim light */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-gloss/[0.04] to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-[rgba(var(--accent-rgb),0.08)] to-transparent"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-gloss/30 via-gloss/10 to-transparent"
+                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[rgba(var(--accent-rgb),0.34)] via-[rgba(var(--accent-rgb),0.12)] to-transparent"
               />
               <span
                 aria-hidden="true"
@@ -843,7 +873,7 @@ export default function WebSlingerHome({
               className="relative z-10 plaque-surface px-5 py-1.5 font-bodoni text-[clamp(22px,1.75vw,28px)] font-semibold leading-none text-white"
               style={{
                 borderBottomColor:
-                  "color-mix(in srgb, var(--accent) 45%, rgba(242, 242, 239, 0.12))",
+                  "color-mix(in srgb, var(--accent) 62%, rgba(242, 242, 239, 0.12))",
               }}
             >
               Products
@@ -878,6 +908,10 @@ export default function WebSlingerHome({
             <div
               data-signboard="true"
               className="relative z-10 plaque-surface px-5 py-1.5 font-bodoni text-[clamp(22px,1.75vw,28px)] font-semibold leading-none text-white"
+              style={{
+                borderBottomColor:
+                  "color-mix(in srgb, var(--accent) 62%, rgba(242, 242, 239, 0.12))",
+              }}
             >
               Projects
             </div>
@@ -923,7 +957,7 @@ export default function WebSlingerHome({
           <div className="flex items-center gap-3.5 sm:gap-5 [@media(max-height:520px)]:gap-2.5">
             <div
               ref={mobilePhotoTiltRef}
-              className="w-[68px] sm:w-[92px] [@media(max-height:520px)]:w-[52px] shrink-0 rounded-[6px] border border-white/10 bg-raised/70 shadow-[0_0_32px_rgba(242,242,239,0.05),0_14px_30px_rgba(2,2,3,0.6),inset_0_1px_0_rgba(242,242,239,0.18)]"
+              className="w-[68px] sm:w-[92px] [@media(max-height:520px)]:w-[52px] shrink-0 rounded-[6px] border border-[rgba(var(--accent-rgb),0.45)] bg-raised/80 shadow-[0_0_32px_rgba(var(--accent-rgb),0.14),0_14px_30px_rgba(2,2,3,0.68),inset_0_1px_0_rgba(var(--accent-rgb),0.3)]"
             >
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[5px]">
                 <Image
@@ -937,7 +971,7 @@ export default function WebSlingerHome({
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-gloss/30 to-transparent"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[rgba(var(--accent-rgb),0.34)] to-transparent"
                 />
                 <span
                   aria-hidden="true"
@@ -996,7 +1030,10 @@ export default function WebSlingerHome({
               data-signboard="true"
               data-board-kind="products"
               aria-pressed={activeBoard === "products"}
-              onClick={() => setActiveBoard("products")}
+              onClick={() => {
+                webAudio.playUiTap(true);
+                setActiveBoard("products");
+              }}
               className={`min-h-[44px] cursor-pointer plaque-surface px-4 sm:px-6 py-1 font-bodoni text-[clamp(18px,4.2vw,24px)] [@media(max-height:520px)]:text-lg font-semibold leading-none transition-all duration-150 ${
                 activeBoard === "products"
                   ? "text-white shadow-[0_0_24px_rgba(242,242,239,0.08),0_14px_30px_rgba(2,2,3,0.65)]"
@@ -1019,7 +1056,10 @@ export default function WebSlingerHome({
               data-signboard="true"
               data-board-kind="projects"
               aria-pressed={activeBoard === "projects"}
-              onClick={() => setActiveBoard("projects")}
+              onClick={() => {
+                webAudio.playUiTap(true);
+                setActiveBoard("projects");
+              }}
               className={`min-h-[44px] cursor-pointer plaque-surface px-4 sm:px-6 py-1 font-bodoni text-[clamp(18px,4.2vw,24px)] [@media(max-height:520px)]:text-lg font-semibold leading-none transition-all duration-150 ${
                 activeBoard === "projects"
                   ? "text-white shadow-[0_0_24px_rgba(242,242,239,0.08),0_14px_30px_rgba(2,2,3,0.65)]"
@@ -1154,6 +1194,117 @@ export default function WebSlingerHome({
           </section>
         </div>
       </main>
+
+      {/* Subtle web-styled interactive hint above bottom skyline edge */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 select-none [@media(max-height:460px)]:hidden ${
+          needsTiltPermission && introFinished && !reducedMotion
+            ? "bottom-12"
+            : "bottom-2 sm:bottom-3"
+        }`}
+      >
+        <svg
+          width="24"
+          height="10"
+          viewBox="0 0 24 10"
+          fill="none"
+          className="hidden sm:block shrink-0"
+        >
+          <path
+            d="M0 5 Q 12 7.5 23 5"
+            stroke="var(--color-gloss)"
+            strokeOpacity="0.32"
+            strokeWidth="1"
+          />
+          <circle
+            cx="21.5"
+            cy="5"
+            r="1.5"
+            fill="var(--accent)"
+            fillOpacity="0.85"
+          />
+        </svg>
+
+        <div className="flex items-center gap-1.5 rounded-full border border-[rgba(var(--accent-rgb),0.36)] bg-abyss/90 px-3 py-1 shadow-[0_6px_18px_rgba(2,2,3,0.78),0_0_20px_rgba(var(--accent-rgb),0.14),inset_0_1px_0_rgba(var(--accent-rgb),0.22)]">
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="shrink-0"
+          >
+            <line
+              x1="8"
+              y1="1"
+              x2="8"
+              y2="15"
+              stroke="var(--color-gloss)"
+              strokeOpacity="0.48"
+              strokeWidth="0.9"
+            />
+            <line
+              x1="1"
+              y1="8"
+              x2="15"
+              y2="8"
+              stroke="var(--color-gloss)"
+              strokeOpacity="0.48"
+              strokeWidth="0.9"
+            />
+            <line
+              x1="3"
+              y1="3"
+              x2="13"
+              y2="13"
+              stroke="var(--color-gloss)"
+              strokeOpacity="0.36"
+              strokeWidth="0.8"
+            />
+            <line
+              x1="13"
+              y1="3"
+              x2="3"
+              y2="13"
+              stroke="var(--color-gloss)"
+              strokeOpacity="0.36"
+              strokeWidth="0.8"
+            />
+            <polygon
+              points="8,3.6 12.4,8 8,12.4 3.6,8"
+              stroke="var(--color-gloss)"
+              strokeOpacity="0.55"
+              strokeWidth="0.85"
+            />
+            <circle cx="8" cy="8" r="1.4" fill="var(--accent)" />
+          </svg>
+          <span className="whitespace-nowrap text-[11px] sm:text-xs font-normal text-white/75">
+            Pull the web strings
+          </span>
+        </div>
+
+        <svg
+          width="24"
+          height="10"
+          viewBox="0 0 24 10"
+          fill="none"
+          className="hidden sm:block shrink-0"
+        >
+          <path
+            d="M1 5 Q 12 7.5 24 5"
+            stroke="var(--color-gloss)"
+            strokeOpacity="0.32"
+            strokeWidth="1"
+          />
+          <circle
+            cx="2.5"
+            cy="5"
+            r="1.5"
+            fill="var(--accent)"
+            fillOpacity="0.85"
+          />
+        </svg>
+      </div>
 
       {/* iOS Motion Permission Pill (bottom center, shown only when DeviceOrientationEvent.requestPermission exists) */}
       {needsTiltPermission && introFinished && !reducedMotion && (

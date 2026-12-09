@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { LightState } from "@/hooks/useLight";
 import { createWebSimulation, type WebSimulation } from "@/lib/webSim";
+import { webAudio } from "@/lib/webAudio";
 
 export const FABRIC_WEB_CONFIG = {
   torchRadius: 280,
@@ -198,7 +199,7 @@ export default function FabricWeb({
     simRef.current?.tremble();
   }, [shakeCount, reducedMotion]);
 
-  // Pre-rendered 512px monochrome grain tile shown at 256 CSS px (shifted at 8fps without re-generating)
+  // Pre-rendered 512px monochrome grain tile shown at 256 CSS px (static avoids full-viewport repaint)
   useEffect(() => {
     const el = grainRef.current;
     if (!el) return;
@@ -207,27 +208,7 @@ export default function FabricWeb({
     if (tileUrl) {
       el.style.backgroundImage = `url(${tileUrl})`;
     }
-
-    if (reducedMotion) return;
-
-    let visible = !document.hidden;
-    const onVis = () => {
-      visible = !document.hidden;
-    };
-    document.addEventListener("visibilitychange", onVis);
-
-    const timer = window.setInterval(() => {
-      if (!visible || pathname !== "/") return;
-      const ox = (Math.random() * 256) | 0;
-      const oy = (Math.random() * 256) | 0;
-      el.style.backgroundPosition = `${ox}px ${oy}px`;
-    }, 125); // 8fps
-
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, [pathname, reducedMotion]);
+  }, []);
 
   // Living Canvas 2D Verlet web mounted on idle after hydration
   useEffect(() => {
@@ -245,18 +226,25 @@ export default function FabricWeb({
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
+      let needsRedraw = true;
+      let lastDrawnLightX = -999;
+      let lastDrawnLightY = -999;
+
       let palette = readThemePalette();
       const observer = new MutationObserver(() => {
         palette = readThemePalette();
+        needsRedraw = true;
       });
       observer.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ["data-accent", "style"],
+        attributeFilter: ["data-accent"],
       });
 
       const getHardwareMaxDpr = () => {
-        const cores = navigator.hardwareConcurrency || 4;
-        return cores >= 8 ? 3 : 2;
+        const isCompactOrTouch =
+          window.innerWidth < 1024 || navigator.maxTouchPoints > 0;
+        if (isCompactOrTouch) return 1.5;
+        return 2;
       };
 
       let width = window.innerWidth;
@@ -285,12 +273,13 @@ export default function FabricWeb({
 
         if (rebuildGraph) {
           const isMobile = width < 768;
-          const baseCount = isMobile ? 450 : FABRIC_WEB_CONFIG.nodeCount;
+          const baseCount = isMobile ? 340 : 540;
           const targetCount =
             qualityRung >= 2 ? Math.round(baseCount * 0.5) : baseCount;
           sim = createWebSimulation(width, height, targetCount);
           simRef.current = sim;
         }
+        needsRedraw = true;
       };
 
       applyCanvasSize(true);
@@ -322,6 +311,16 @@ export default function FabricWeb({
       let downIsTouch = false;
       let lastPointerX = lightRef.current.lx * width;
       let lastPointerY = lightRef.current.ly * height;
+      let pendingPluck = false;
+      let pendingPluckX = lastPointerX;
+      let pendingPluckY = lastPointerY;
+
+      const glossLitIdx: number[] = [];
+      const whiteLitIdx: number[] = [];
+      const accentSoftIdx: number[] = [];
+      const accentCoreIdx: number[] = [];
+      const dewAmbIdx: number[] = [];
+      const dewLitIdx: number[] = [];
 
       const onPointerDown = (e: PointerEvent) => {
         if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -333,6 +332,10 @@ export default function FabricWeb({
         downY = e.clientY;
         downAt = performance.now();
         downIsTouch = e.pointerType === "touch";
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        needsRedraw = true;
+        webAudio.playWebGrab(e.clientX / (width || 1));
       };
 
       const onPointerMove = (e: PointerEvent) => {
@@ -340,30 +343,26 @@ export default function FabricWeb({
           stretchX = e.clientX;
           stretchY = e.clientY;
         }
-        if (sim) {
-          const vx = e.clientX - lastPointerX;
-          const vy = e.clientY - lastPointerY;
-          sim.pluck(
-            e.clientX,
-            e.clientY,
-            vx,
-            vy,
-            FABRIC_WEB_CONFIG.pluckRadius,
-          );
-        }
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
+        pendingPluckX = e.clientX;
+        pendingPluckY = e.clientY;
+        pendingPluck = true;
       };
 
       const onPointerUp = (e: PointerEvent) => {
         if (!isStretching) return;
         isStretching = false;
         if (sim) {
-          const moved = Math.hypot((e.clientX || stretchX) - downX, (e.clientY || stretchY) - downY);
+          const releaseX = e.clientX || stretchX;
+          const releaseY = e.clientY || stretchY;
+          const dx = releaseX - downX;
+          const dy = releaseY - downY;
+          const moved = Math.sqrt(dx * dx + dy * dy);
           const elapsed = performance.now() - downAt;
           // Touch tap on empty background OR release after stretch -> Accent ripple
           if ((downIsTouch && moved < 10 && elapsed < 260) || moved >= 10 || elapsed >= 140) {
-            sim.spawnRipple(e.clientX || stretchX, e.clientY || stretchY);
+            sim.spawnRipple(releaseX, releaseY);
+            needsRedraw = true;
+            webAudio.playWebSnap(releaseX / (width || 1), moved >= 10 ? 1 : 0.72);
           }
         }
       };
@@ -422,10 +421,53 @@ export default function FabricWeb({
         const lightPxY = lightRef.current.ly * height;
 
         if (sim) {
+          if (pendingPluck) {
+            pendingPluck = false;
+            const vx = pendingPluckX - lastPointerX;
+            const vy = pendingPluckY - lastPointerY;
+            sim.pluck(
+              pendingPluckX,
+              pendingPluckY,
+              vx,
+              vy,
+              FABRIC_WEB_CONFIG.pluckRadius,
+            );
+            const speedPx = Math.sqrt(vx * vx + vy * vy);
+            if (speedPx > 6) {
+              webAudio.playWebBrush(pendingPluckX / (width || 1), speedPx);
+              needsRedraw = true;
+            }
+            lastPointerX = pendingPluckX;
+            lastPointerY = pendingPluckY;
+          }
           if (isStretching) {
             sim.stretchPull(stretchX, stretchY, 175, 0.22);
+            needsRedraw = true;
           }
+          const wasSimActive = sim.isActive();
           sim.step(dt / 16.6667);
+
+          const heartbeatCycle = now % FABRIC_WEB_CONFIG.heartbeatEveryMs;
+          const heartbeatActive = heartbeatCycle < 2000;
+          const lightMoved =
+            Math.abs(lightPxX - lastDrawnLightX) > 0.6 ||
+            Math.abs(lightPxY - lastDrawnLightY) > 0.6;
+
+          if (
+            !needsRedraw &&
+            !wasSimActive &&
+            !sim.isActive() &&
+            !heartbeatActive &&
+            !lightMoved &&
+            !isStretching
+          ) {
+            rafId = window.requestAnimationFrame(render);
+            return;
+          }
+
+          needsRedraw = false;
+          lastDrawnLightX = lightPxX;
+          lastDrawnLightY = lightPxY;
 
           ctx.clearRect(0, 0, width, height);
 
@@ -461,7 +503,12 @@ export default function FabricWeb({
           }
           ctx.stroke();
 
-          // Embossed pair Pass 2b: Torch specular (full White inside torch; Accent at very center only when non-ghost) + Accent heartbeat
+          // Embossed pair Pass 2b: Classify torch specular + heartbeat strands into batched buckets
+          glossLitIdx.length = 0;
+          whiteLitIdx.length = 0;
+          accentSoftIdx.length = 0;
+          accentCoreIdx.length = 0;
+
           for (let i = 0; i < strands.length; i++) {
             const s = strands[i];
             const na = nodes[s.a];
@@ -482,48 +529,115 @@ export default function FabricWeb({
 
             const torchMix = inTorch ? Math.pow(1 - Math.sqrt(d2) / torchR, 1.45) : 0;
 
-            if (torchMix > 0.04) {
-              const litAlpha = Math.min(0.95, 0.52 * torchMix + 0.45 * torchMix * torchMix);
-              const colorRgb = torchMix > 0.5 ? palette.whiteRgb : palette.glossRgb;
-              ctx.lineWidth = glowEnabled && torchMix > 0.62 ? 1.25 : 1;
-              ctx.strokeStyle = `rgba(${colorRgb}, ${litAlpha.toFixed(3)})`;
-              ctx.beginPath();
-              ctx.moveTo(na.x - 0.5, na.y - 0.5);
-              ctx.lineTo(nb.x - 0.5, nb.y - 0.5);
-              ctx.stroke();
+            if (torchMix > 0.5) {
+              whiteLitIdx.push(i);
+            } else if (torchMix > 0.05) {
+              glossLitIdx.push(i);
             }
 
-            // Accent glows at very center of torch (nothing extra when ghost) & on heartbeat pulse
             const centerAccent =
-              !palette.isGhostAccent && torchMix > 0.58
-                ? (torchMix - 0.58) / 0.42
+              !palette.isGhostAccent && torchMix > 0.22
+                ? (torchMix - 0.22) / 0.78
                 : 0;
-            const accentStrength = Math.max(centerAccent * 0.72, heartbeat * 1.1);
+            const accentStrength = Math.max(centerAccent * 0.92, heartbeat * 1.18);
 
-            if (accentStrength > 0.015) {
-              ctx.lineWidth = glowEnabled && accentStrength > 0.4 ? 1.3 : 1;
-              ctx.strokeStyle = `rgba(${palette.accentRgb}, ${Math.min(0.85, accentStrength).toFixed(3)})`;
-              ctx.beginPath();
-              ctx.moveTo(na.x - 0.5, na.y - 0.5);
-              ctx.lineTo(nb.x - 0.5, nb.y - 0.5);
-              ctx.stroke();
+            if (accentStrength > 0.36) {
+              accentCoreIdx.push(i);
+            } else if (accentStrength > 0.015) {
+              accentSoftIdx.push(i);
             }
           }
 
-          // Dew dots catching torch as tiny white specular points
+          if (glossLitIdx.length > 0) {
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = `rgba(${palette.glossRgb}, 0.26)`;
+            ctx.beginPath();
+            for (let k = 0; k < glossLitIdx.length; k++) {
+              const s = strands[glossLitIdx[k]];
+              const na = nodes[s.a];
+              const nb = nodes[s.b];
+              ctx.moveTo(na.x - 0.5, na.y - 0.5);
+              ctx.lineTo(nb.x - 0.5, nb.y - 0.5);
+            }
+            ctx.stroke();
+          }
+
+          if (whiteLitIdx.length > 0) {
+            ctx.lineWidth = glowEnabled ? 1.2 : 1;
+            ctx.strokeStyle = `rgba(${palette.whiteRgb}, 0.68)`;
+            ctx.beginPath();
+            for (let k = 0; k < whiteLitIdx.length; k++) {
+              const s = strands[whiteLitIdx[k]];
+              const na = nodes[s.a];
+              const nb = nodes[s.b];
+              ctx.moveTo(na.x - 0.5, na.y - 0.5);
+              ctx.lineTo(nb.x - 0.5, nb.y - 0.5);
+            }
+            ctx.stroke();
+          }
+
+          if (accentSoftIdx.length > 0) {
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = `rgba(${palette.accentRgb}, 0.38)`;
+            ctx.beginPath();
+            for (let k = 0; k < accentSoftIdx.length; k++) {
+              const s = strands[accentSoftIdx[k]];
+              const na = nodes[s.a];
+              const nb = nodes[s.b];
+              ctx.moveTo(na.x - 0.5, na.y - 0.5);
+              ctx.lineTo(nb.x - 0.5, nb.y - 0.5);
+            }
+            ctx.stroke();
+          }
+
+          if (accentCoreIdx.length > 0) {
+            ctx.lineWidth = glowEnabled ? 1.35 : 1;
+            ctx.strokeStyle = `rgba(${palette.accentRgb}, 0.85)`;
+            ctx.beginPath();
+            for (let k = 0; k < accentCoreIdx.length; k++) {
+              const s = strands[accentCoreIdx[k]];
+              const na = nodes[s.a];
+              const nb = nodes[s.b];
+              ctx.moveTo(na.x - 0.5, na.y - 0.5);
+              ctx.lineTo(nb.x - 0.5, nb.y - 0.5);
+            }
+            ctx.stroke();
+          }
+
+          // Dew dots batched into ambient vs torch-lit paths
+          dewAmbIdx.length = 0;
+          dewLitIdx.length = 0;
           for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i];
             if (!n.isDew) continue;
             const dx = n.x - lightPxX;
             const dy = n.y - lightPxY;
-            const d2 = dx * dx + dy * dy;
-            const inTorch = d2 < torchR2;
-            const falloff = inTorch ? 1 - Math.sqrt(d2) / torchR : 0;
-            const alpha = inTorch ? 0.14 + falloff * 0.82 : baseAlpha * 1.2;
+            if (dx * dx + dy * dy < torchR2 * 0.55) {
+              dewLitIdx.push(i);
+            } else {
+              dewAmbIdx.push(i);
+            }
+          }
 
-            ctx.fillStyle = `rgba(${inTorch && falloff > 0.45 ? palette.whiteRgb : palette.glossRgb}, ${alpha.toFixed(3)})`;
+          if (dewAmbIdx.length > 0) {
+            ctx.fillStyle = `rgba(${palette.glossRgb}, ${(baseAlpha * 1.4).toFixed(3)})`;
             ctx.beginPath();
-            ctx.arc(n.x, n.y, inTorch ? 1.55 : 1, 0, Math.PI * 2);
+            for (let k = 0; k < dewAmbIdx.length; k++) {
+              const n = nodes[dewAmbIdx[k]];
+              ctx.moveTo(n.x + 1, n.y);
+              ctx.arc(n.x, n.y, 1, 0, Math.PI * 2);
+            }
+            ctx.fill();
+          }
+
+          if (dewLitIdx.length > 0) {
+            ctx.fillStyle = `rgba(${palette.whiteRgb}, 0.78)`;
+            ctx.beginPath();
+            for (let k = 0; k < dewLitIdx.length; k++) {
+              const n = nodes[dewLitIdx[k]];
+              ctx.moveTo(n.x + 1.55, n.y);
+              ctx.arc(n.x, n.y, 1.55, 0, Math.PI * 2);
+            }
             ctx.fill();
           }
 
@@ -619,16 +733,16 @@ export default function FabricWeb({
       {/* Layer 1: Tar fabric base + soft Raised lift behind portrait + Abyss edges */}
       <div className="fabric-canvas absolute inset-0" />
 
-      {/* Layer 2: Stitches as White 5% in normal blend + torch-brightened stitch mask */}
+      {/* Layer 2: Stitches as White 4.5% in normal blend + static suit-red upper mesh accent (zero moving CSS mask repaint) */}
       <div className="fabric-weave absolute inset-0" />
       <div className="fabric-sheen absolute inset-0" />
       <div
         className="fabric-weave-lit absolute inset-0"
         style={{
           WebkitMaskImage:
-            "radial-gradient(240px circle at calc(var(--lx, 0.56) * 100%) calc(var(--ly, 0.36) * 100%), rgba(0,0,0,0.92) 0%, transparent 74%)",
+            "radial-gradient(62% 58% at 62% 28%, rgba(0,0,0,0.88) 0%, transparent 78%)",
           maskImage:
-            "radial-gradient(240px circle at calc(var(--lx, 0.56) * 100%) calc(var(--ly, 0.36) * 100%), rgba(0,0,0,0.92) 0%, transparent 74%)",
+            "radial-gradient(62% 58% at 62% 28%, rgba(0,0,0,0.88) 0%, transparent 78%)",
         }}
       />
 
@@ -644,33 +758,26 @@ export default function FabricWeb({
         />
       )}
 
-      {/* Layer 4: Gloss wet specular torch (tight bright core + wide soft falloff) */}
+      {/* Layer 4: Crimson suit specular torch (GPU-composited translation) */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute top-0 left-0 h-[640px] w-[640px] will-change-transform"
         style={{
+          transform:
+            "translate3d(calc(var(--lx, 0.56) * 100vw - 320px), calc(var(--ly, 0.36) * 100vh - 320px), 0)",
           background:
-            "radial-gradient(320px circle at calc(var(--lx, 0.56) * 100%) calc(var(--ly, 0.36) * 100%), rgba(233, 237, 243, 0.14) 0%, rgba(233, 237, 243, 0.06) 18%, rgba(233, 237, 243, 0.018) 54%, transparent 82%)",
+            "radial-gradient(circle, rgba(225, 38, 45, 0.14) 0%, rgba(225, 38, 45, 0.055) 26%, rgba(225, 38, 45, 0.014) 56%, transparent 82%)",
         }}
       />
 
-      {/* Layer 5: Neutral cold grey fog drawn purely with radial gradients (no CSS blur) */}
+      {/* Layer 5: Subtle atmospheric mist without oversized offscreen transform churn */}
       {fogVisible && (
-        <>
-          <div
-            className="fog-layer-a pointer-events-none absolute -top-1/4 -left-1/4 h-[145vh] w-[135vw]"
-            style={{
-              background:
-                "radial-gradient(closest-side, rgba(138, 143, 152, 0.055) 0%, rgba(138, 143, 152, 0.022) 45%, transparent 76%)",
-            }}
-          />
-          <div
-            className="fog-layer-b pointer-events-none absolute -bottom-1/4 -right-1/4 h-[140vh] w-[135vw]"
-            style={{
-              background:
-                "radial-gradient(closest-side, rgba(138, 143, 152, 0.045) 0%, rgba(138, 143, 152, 0.018) 46%, transparent 78%)",
-            }}
-          />
-        </>
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(75% 60% at 24% 26%, rgba(138, 143, 152, 0.045) 0%, transparent 68%), radial-gradient(70% 55% at 78% 72%, rgba(225, 38, 45, 0.04) 0%, transparent 70%)",
+          }}
+        />
       )}
 
       {/* Layer 7: Abyss vignette + HD 512px monochrome grain shown at 256 CSS px */}

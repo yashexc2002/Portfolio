@@ -39,6 +39,7 @@ export interface WebSimulation {
   tremble: () => void;
   spawnRipple: (x: number, y: number) => void;
   halveNodes: () => void;
+  isActive: () => boolean;
 }
 
 function createRng(seed: number) {
@@ -316,8 +317,11 @@ export function createWebSimulation(
   let graph = buildGraph(width, height, currentTarget);
   const ripples: RippleRing[] = [];
   let constraintIterations = 3;
+  let settledFrames = 0;
 
   const step = (dtScale: number) => {
+    if (settledFrames > 24 && ripples.length === 0) return;
+
     const clampedScale = Math.min(1.6, Math.max(0.4, dtScale));
     const damping = 0.945;
     const restoreSpring = 0.014 * clampedScale;
@@ -325,26 +329,41 @@ export function createWebSimulation(
 
     const nodes = graph.nodes;
     const strands = graph.strands;
+    let maxDeltaSq = 0;
 
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
       if (n.pinned) continue;
 
-      const vx = (n.x - n.oldX) * damping;
-      const vy = (n.y - n.oldY) * damping;
+      const prevX = n.x;
+      const prevY = n.y;
+      const vx = (prevX - n.oldX) * damping;
+      const vy = (prevY - n.oldY) * damping;
 
-      n.oldX = n.x;
-      n.oldY = n.y;
+      n.oldX = prevX;
+      n.oldY = prevY;
 
       // Subtle anchor memory so stretched fabric always snaps & settles cleanly back
-      const pullX = (n.restX - n.x) * restoreSpring;
-      const pullY = (n.restY - n.y) * restoreSpring;
+      const pullX = (n.restX - prevX) * restoreSpring;
+      const pullY = (n.restY - prevY) * restoreSpring;
 
-      n.x += vx + pullX;
-      n.y += vy + pullY + gravity;
+      const stepX = vx + pullX;
+      const stepY = vy + pullY + gravity;
+      n.x = prevX + stepX;
+      n.y = prevY + stepY;
+
+      const d2 = stepX * stepX + stepY * stepY;
+      if (d2 > maxDeltaSq) maxDeltaSq = d2;
     }
 
-    for (let iter = 0; iter < constraintIterations; iter++) {
+    const passes = maxDeltaSq < 0.0009 ? 1 : constraintIterations;
+    if (maxDeltaSq < 0.0004) {
+      settledFrames += 1;
+    } else {
+      settledFrames = 0;
+    }
+
+    for (let iter = 0; iter < passes; iter++) {
       for (let i = 0; i < strands.length; i++) {
         const s = strands[i];
         const na = nodes[s.a];
@@ -352,7 +371,7 @@ export function createWebSimulation(
 
         const dx = nb.x - na.x;
         const dy = nb.y - na.y;
-        const dist = Math.hypot(dx, dy) || 0.0001;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 0.0001;
         const diff = ((dist - s.restLen) / dist) * s.stiffness;
 
         if (na.pinned && nb.pinned) continue;
@@ -373,7 +392,7 @@ export function createWebSimulation(
       }
     }
 
-    // Update crimson snap ripples
+    // Update accent snap ripples
     for (let i = ripples.length - 1; i >= 0; i--) {
       const r = ripples[i];
       r.radius += 7.5 * clampedScale;
@@ -386,9 +405,10 @@ export function createWebSimulation(
 
   const pluck = (x: number, y: number, vx: number, vy: number, radius: number) => {
     const r2 = radius * radius;
-    const speed = Math.min(28, Math.hypot(vx, vy));
-    if (speed < 0.4) return;
+    const speedSq = vx * vx + vy * vy;
+    if (speedSq < 0.16) return;
 
+    settledFrames = 0;
     const nodes = graph.nodes;
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
@@ -411,6 +431,7 @@ export function createWebSimulation(
     radius: number,
     strength: number,
   ) => {
+    settledFrames = 0;
     const r2 = radius * radius;
     const nodes = graph.nodes;
     for (let i = 0; i < nodes.length; i++) {
@@ -429,6 +450,10 @@ export function createWebSimulation(
   };
 
   const spawnRipple = (x: number, y: number) => {
+    settledFrames = 0;
+    if (ripples.length >= 3) {
+      ripples.shift();
+    }
     ripples.push({
       x,
       y,
@@ -439,6 +464,7 @@ export function createWebSimulation(
   };
 
   const tremble = () => {
+    settledFrames = 0;
     const nodes = graph.nodes;
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
@@ -450,6 +476,7 @@ export function createWebSimulation(
   };
 
   const halveNodes = () => {
+    settledFrames = 0;
     const nextTarget = Math.max(150, Math.floor(currentTarget * 0.5));
     if (nextTarget >= currentTarget) return;
     currentTarget = nextTarget;
@@ -459,6 +486,8 @@ export function createWebSimulation(
     sim.strands = graph.strands;
     sim.nodeCountTarget = currentTarget;
   };
+
+  const isActive = () => settledFrames <= 24 || ripples.length > 0;
 
   const sim: WebSimulation = {
     width,
@@ -473,6 +502,7 @@ export function createWebSimulation(
     tremble,
     spawnRipple,
     halveNodes,
+    isActive,
   };
 
   return sim;

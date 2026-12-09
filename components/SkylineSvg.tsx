@@ -13,17 +13,17 @@ export default function SkylineSvg() {
       className="pointer-events-none select-none w-full h-[var(--skyline-h)] block"
     >
       <defs>
-        {/* Faint neutral grey haze behind the Abyss skyline */}
+        {/* Faint crimson horizon haze behind the Abyss skyline */}
         <linearGradient id={hazeId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-fog)" stopOpacity="0" />
-          <stop offset="56%" stopColor="var(--color-fog)" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="var(--color-tar)" stopOpacity="0.34" />
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset="56%" stopColor="var(--accent)" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="var(--color-tar)" stopOpacity="0.42" />
         </linearGradient>
-        {/* Low neutral mist rising from the skyline base */}
+        {/* Low obsidian mist rising from the skyline base */}
         <linearGradient id={mistId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-fog)" stopOpacity="0" />
-          <stop offset="65%" stopColor="var(--color-slate)" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="var(--color-abyss)" stopOpacity="0.94" />
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset="65%" stopColor="var(--accent)" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="var(--color-abyss)" stopOpacity="0.96" />
         </linearGradient>
       </defs>
 
@@ -37,12 +37,12 @@ export default function SkylineSvg() {
         fillOpacity="0.76"
       />
 
-      {/* Main skyline silhouette in Abyss with faint Slate top rim */}
+      {/* Main skyline silhouette in Abyss with faint suit-crimson top rim */}
       <path
         d="M0 140 V96 H58 V68 H112 V100 H164 V62 H196 V44 H214 V62 H240 V96 H310 V70 H366 V94 H420 V54 H480 V98 H546 V64 H600 V92 H668 V48 H690 V34 H695 V48 H724 V94 H788 V68 H844 V98 H908 V56 H960 V94 H1018 V70 H1074 V96 H1138 V50 H1192 V90 H1254 V64 H1314 V94 H1370 V68 H1440 V140 Z"
         fill="var(--color-abyss)"
-        stroke="var(--color-slate)"
-        strokeOpacity="0.42"
+        stroke="var(--accent)"
+        strokeOpacity="0.44"
         strokeWidth="1"
         vectorEffect="non-scaling-stroke"
       />
@@ -50,8 +50,8 @@ export default function SkylineSvg() {
       {/* Water tower silhouette detail */}
       <g
         fill="var(--color-abyss)"
-        stroke="var(--color-slate)"
-        strokeOpacity="0.36"
+        stroke="var(--accent)"
+        strokeOpacity="0.38"
         strokeWidth="0.9"
         vectorEffect="non-scaling-stroke"
       >
@@ -84,7 +84,7 @@ export default function SkylineSvg() {
         y="62"
         width="3"
         height="4"
-        fill="var(--color-white)"
+        fill="var(--accent)"
         className="skyline-window-flicker-b"
       />
       <rect
